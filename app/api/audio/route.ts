@@ -5,7 +5,7 @@ import { generateAmbientScore } from "@/lib/ambient-score";
 import { frenchVoices, synthesizeFrenchVoice, type FrenchVoice } from "@/lib/local-audio";
 import { FPS, MAX_CUSTOM_DURATION_SECONDS, MIN_CUSTOM_DURATION_SECONDS } from "@/lib/video-settings";
 
-export const maxDuration = 3_600;
+export const maxDuration = 300;
 
 type AudioRequest = {
   text: string;

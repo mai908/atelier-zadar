@@ -21,7 +21,7 @@ import { readProjectState } from "@/lib/project-storage";
 const validDurations = new Set<FilmDurationSetting>([30, 45, 60, "auto", "custom"]);
 const validFormats = new Set<FilmFormat>(["landscape", "portrait"]);
 
-export const maxDuration = 3_600;
+export const maxDuration = 300;
 
 type ExportRequest = {
   duration: FilmDurationSetting;
