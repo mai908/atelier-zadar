@@ -176,7 +176,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} Atelier ZADAR</span>
+        <span>© 2026 Atelier ZADAR</span>
         <div>
           <Link href="/mentions-legales">Mentions légales</Link>
           <Link href="/confidentialite">Confidentialité</Link>
