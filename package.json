@@ -3,15 +3,27 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "media:manifest": "node scripts/build-media-manifest.mjs",
+    "predev": "npm run media:manifest",
     "dev": "next dev",
+    "prebuild": "npm run media:manifest",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
+    "@remotion/bundler": "^4.0.551",
+    "@remotion/cli": "^4.0.551",
+    "@remotion/media-utils": "^4.0.551",
+    "@remotion/player": "^4.0.551",
+    "@remotion/renderer": "^4.0.551",
+    "@remotion/transitions": "^4.0.551",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "remotion": "^4.0.551",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

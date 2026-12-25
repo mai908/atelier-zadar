@@ -19,6 +19,9 @@
 
 # production
 /build
+/public/exports/
+/public/.zadar-runtime/
+/public/zadar-runtime/
 
 # misc
 .DS_Store
