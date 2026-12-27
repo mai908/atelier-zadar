@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
     "/api/**": [
       "./films/**/*",
       "./sauvegardes/**/*",
+      "./rapports/**/*",
       "./public/films/**/*",
       "./public/zadar-runtime/**/*",
       "./public/exports/**/*",

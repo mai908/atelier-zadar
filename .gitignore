@@ -49,3 +49,6 @@ next-env.d.ts
 
 # sauvegardes locales
 /sauvegardes/
+
+# rapports générés (données commerciales)
+/rapports/

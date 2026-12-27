@@ -51,6 +51,10 @@ The source library contains one short site-visit video, published without its or
 
 `proxy.ts` also returns a real 404 for unknown `/realisations/…` addresses.
 
+## Daily report
+
+`reporting/` builds the owner's daily report and the monthly PDF. Setup, variables and activation steps are in `reporting/README.md` (French). `npm run rapport` only writes local files to the git-ignored `rapports/`; it never sends anything.
+
 ## Films
 
 The four brand films live in `films/`. `films/timelines.mjs` is the single edit list: picture (`films/Films.tsx`, Remotion) and sound (`films/audio.mjs`) both read it, so cuts, narration and effects stay in sync.

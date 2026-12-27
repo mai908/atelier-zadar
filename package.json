@@ -11,6 +11,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "rapport": "node --env-file-if-exists=.env.local reporting/rapport-local.mjs",
     "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
@@ -21,6 +22,7 @@
     "@remotion/renderer": "^4.0.551",
     "@remotion/transitions": "^4.0.551",
     "next": "16.5.3",
+    "nodemailer": "^11.4.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "^4.0.551",
