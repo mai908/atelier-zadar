@@ -4,6 +4,7 @@ import path from "node:path";
 import { generateAmbientScore } from "@/lib/ambient-score";
 import { frenchVoices, synthesizeFrenchVoice, type FrenchVoice } from "@/lib/local-audio";
 import { FPS, MAX_CUSTOM_DURATION_SECONDS, MIN_CUSTOM_DURATION_SECONDS } from "@/lib/video-settings";
+import { denyStudioAccess } from "@/lib/studio-auth.mjs";
 
 export const maxDuration = 300;
 
@@ -30,6 +31,9 @@ function isAudioRequest(value: unknown): value is AudioRequest {
 }
 
 export async function POST(request: Request) {
+  const denied = denyStudioAccess(request);
+  if (denied) return denied;
+
   let body: unknown;
   try {
     body = await request.json();

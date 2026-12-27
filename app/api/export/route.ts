@@ -17,6 +17,7 @@ import { getFilmDurationFrames, getFilmDurationSeconds, FPS } from "@/lib/video-
 import { verifyRenderedAudio } from "@/lib/video-verification";
 import { filmStyles } from "@/lib/project-model";
 import { readProjectState } from "@/lib/project-storage";
+import { denyStudioAccess } from "@/lib/studio-auth.mjs";
 
 const validDurations = new Set<FilmDurationSetting>([30, 45, 60, "auto", "custom"]);
 const validFormats = new Set<FilmFormat>(["landscape", "portrait"]);
@@ -96,6 +97,9 @@ function buildFilmMedia(assets: MediaAsset[], selectedIds: Set<string>): FilmMed
 }
 
 export async function POST(request: Request) {
+  const denied = denyStudioAccess(request);
+  if (denied) return denied;
+
   let body: unknown;
   try {
     body = await request.json();

@@ -1,13 +1,17 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { denyStudioAccess } from "@/lib/studio-auth.mjs";
 
 const generatedWav =
   /^(?:preview-)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-(?:voice|score)\.wav$/i;
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: RouteContext<"/api/audio-file/[name]">,
 ) {
+  const denied = denyStudioAccess(request);
+  if (denied) return denied;
+
   const { name } = await params;
   if (!generatedWav.test(name)) {
     return Response.json({ error: "Le fichier audio demandé n’existe pas." }, { status: 404 });

@@ -45,6 +45,12 @@ The official contact page currently publishes a telephone number, e-mail and an 
 
 The source library contains one short site-visit video, published without its original sound. For the studio, video stabilization, source-audio mixing, slow-motion video and video-specific perspective correction cannot be demonstrated. Photo movement, crop, grading and graphic overlays do not invent missing construction stages.
 
+## Studio access
+
+`/studio`, its APIs (`/api/projects`, `/api/media`, `/api/audio`, `/api/audio-file`, `/api/export`), `/media-manifest.json`, `/exports` and `/zadar-runtime` require HTTP Basic authentication, checked on the server in `proxy.ts` and again in each route. The user name is `zadar`; the password is the server-only variable `ZADAR_STUDIO_PASSWORD` (16 characters or more). Never commit it. Without it, production answers 503 and stays closed; `next dev` stays open for local work.
+
+`proxy.ts` also returns a real 404 for unknown `/realisations/…` addresses.
+
 ## Films
 
 The four brand films live in `films/`. `films/timelines.mjs` is the single edit list: picture (`films/Films.tsx`, Remotion) and sound (`films/audio.mjs`) both read it, so cuts, narration and effects stay in sync.

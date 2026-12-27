@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readProjectState, writeProjectOverrides } from "@/lib/project-storage";
 import { filmStyles, projectStages } from "@/lib/project-model";
 import type { FilmStyle, MediaStage } from "@/lib/media-types";
+import { denyStudioAccess } from "@/lib/studio-auth.mjs";
 
 type ProjectAction =
   | { action: "create"; name: string; style: FilmStyle }
@@ -57,6 +58,9 @@ function isProjectAction(value: unknown): value is ProjectAction {
 }
 
 export async function POST(request: Request) {
+  const denied = denyStudioAccess(request);
+  if (denied) return denied;
+
   let body: unknown;
   try {
     body = await request.json();

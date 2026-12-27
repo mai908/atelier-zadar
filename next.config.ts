@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     "/api/**": [
       "./films/**/*",
+      "./sauvegardes/**/*",
       "./public/films/**/*",
       "./public/zadar-runtime/**/*",
       "./public/exports/**/*",

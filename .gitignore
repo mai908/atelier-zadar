@@ -46,3 +46,6 @@ next-env.d.ts
 # films : sources de travail et masters haute qualité
 /films/.work/
 /films/masters/
+
+# sauvegardes locales
+/sauvegardes/
