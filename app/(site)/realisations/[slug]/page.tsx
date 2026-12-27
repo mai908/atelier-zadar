@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import BeforeAfter from "@/components/before-after";
 import PhotoGallery, { type GalleryItem } from "@/components/photo-gallery";
 import ProjectVideo from "@/components/project-video";
 import { ContactBand } from "@/components/site-frame";
@@ -53,19 +54,19 @@ export default async function RealisationDetailPage({
   const project = getSiteProject(slug);
   if (!project) notFound();
 
-  const photos: GalleryItem[] = project.images.map((asset, index) => ({
+  const photos: GalleryItem[] = project.images.map((asset) => ({
     id: asset.id,
-    kind: "image",
     src: mediaUrl(asset.path),
     width: asset.width,
     height: asset.height,
-    title: `${project.title} · photographie ${String(index + 1).padStart(2, "0")}`,
-    alt: `${project.title} — vue ${index + 1} de l’agencement et de ses détails`,
-    categories: project.categories,
+    title: asset.alt,
+    alt: `${asset.alt} — ${project.title}`,
   }));
-  const otherProjects = getSiteProjects()
-    .filter((candidate) => candidate.slug !== project.slug)
-    .slice(0, 2);
+  const projects = getSiteProjects();
+  const position = projects.findIndex((candidate) => candidate.slug === project.slug);
+  const otherProjects = [1, 2]
+    .map((offset) => projects[(position + offset) % projects.length])
+    .filter((candidate) => candidate.slug !== project.slug);
 
   return (
     <article className="project-detail">
@@ -77,6 +78,7 @@ export default async function RealisationDetailPage({
           height={project.cover.height}
           priority
           sizes="100vw"
+          style={{ objectPosition: project.heroPosition }}
         />
         <div className="project-hero-shade" />
         <div className="project-hero-content">
@@ -97,8 +99,13 @@ export default async function RealisationDetailPage({
         <div className="project-story-copy" data-reveal>
           <h2>Une réponse juste<br /><em>au lieu et à ses usages.</em></h2>
           <p>{project.description}</p>
+          <ul className="project-highlights">
+            {project.highlights.map((highlight) => (
+              <li key={highlight}>{highlight}</li>
+            ))}
+          </ul>
           <p className="project-image-count">
-            {project.sourceImageCount} photographies · série présentée dans l’ordre chronologique
+            {project.images.length} photographies{project.video ? " · 1 vidéo" : ""}
           </p>
         </div>
       </section>
@@ -106,29 +113,41 @@ export default async function RealisationDetailPage({
       <section className="project-gallery-section section-pad">
         <PhotoGallery
           title="Images du projet"
-          description="Les vues restent rattachées à cette réalisation et suivent l’ordre chronologique."
+          description="Vues d’ensemble et détails : ouvrez une image pour la parcourir en plein écran."
           items={photos}
         />
       </section>
 
-      {project.externalVideo && (
+      {project.comparison && (
+        <section className="project-comparison-section section-pad">
+          <div className="section-heading" data-reveal>
+            <div>
+              <span className="eyebrow">L’ouvrage prend forme</span>
+              <h2>{project.comparison.title}</h2>
+            </div>
+            <p>{project.comparison.description}</p>
+          </div>
+          <BeforeAfter {...project.comparison} />
+        </section>
+      )}
+
+      {project.video && (
         <section className="project-film-section section-pad">
           <div className="section-heading" data-reveal>
             <div>
-              <span className="eyebrow">Vidéo du site officiel</span>
+              <span className="eyebrow">Vidéo</span>
               <h2>Le projet <em>en mouvement</em></h2>
             </div>
             <p>
-              Lecture à la demande de la vidéo déjà publiée sur le site officiel
-              de l’Atelier ZADAR.
+              Une visite filmée sur le chantier, des rangements à l’entrée.
             </p>
           </div>
           <ProjectVideo
-            src={project.externalVideo.src}
-            title={project.externalVideo.title}
-            poster={mediaUrl(project.cover.path)}
-            width={project.cover.width}
-            height={project.cover.height}
+            src={mediaUrl(project.video.path)}
+            title={project.video.title}
+            poster={mediaUrl(project.video.poster.path)}
+            width={project.video.poster.width}
+            height={project.video.poster.height}
           />
         </section>
       )}

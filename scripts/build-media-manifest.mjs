@@ -4,6 +4,7 @@ import { readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import { captureInfo, createProjects } from "../lib/project-model.mjs";
+import { manifestExclusionReason, mediaRoot } from "../lib/portfolio.mjs";
 import {
   calculateQualityScore,
   hammingDistance,
@@ -23,6 +24,8 @@ const excludedDirectories = new Set([
   ".zadar-runtime",
   "zadar-runtime",
   "exports",
+  // Films montés : gérés par lib/films.mjs, pas par le portfolio.
+  "films",
   "generated",
   ".vercel",
 ]);
@@ -110,6 +113,14 @@ for (const filePath of allFiles) {
 
   if (frameworkNames.has(lowerName) || relativePath.startsWith("_next/")) {
     excludedFiles.push({ path: relativePath, reason: "framework-asset" });
+    continue;
+  }
+
+  const exclusionReason = relativePath === `${mediaRoot}/partage.jpg`
+    ? "share-image"
+    : manifestExclusionReason(relativePath);
+  if (exclusionReason) {
+    excludedFiles.push({ path: relativePath, reason: exclusionReason });
     continue;
   }
 

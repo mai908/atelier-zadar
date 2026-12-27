@@ -37,13 +37,27 @@ Export renders a 30 fps H.264/AAC MP4 on the local server. Remotion's FFprobe ve
 
 The public site includes the home page, realizations, project detail pages, a category-based photo gallery, the workshop page, contact, legal notices and privacy information. The new metallic logo is `public/ ZADAR logo.png`; source photographs and the video-production files remain in place.
 
-The gallery reuses the existing local Apple Vision output in `data/visual-analysis.json`. Categories are visual subject groupings, not proof that different photographs belong to the same project or depict a particular construction stage. Duplicate files and unsupported images are not shown in the public gallery. Each category is a horizontal, lazy-loaded carousel with fullscreen navigation.
+The public portfolio is defined in one place, `lib/portfolio.mjs`: projects, French copy, photo order, comparisons and video. Client originals stay untouched in `public/`; `npm run media:portfolio` writes optimized WebP/MP4 files to `public/media/`, and `npm run media:manifest` indexes them. The manifest never lists originals already used as a source, nor legacy `PHOTO-YYYY-MM-DD…` files, so old portfolio content cannot return during a build. A missing photo is logged and skipped; it does not break a page. The gallery shows the four films, then one lazy-loaded carousel per project, with fullscreen navigation.
 
 The contact form sends requests only when `ZADAR_CONTACT_WEBHOOK_URL` is configured on the server. `ZADAR_CONTACT_WEBHOOK_TOKEN` may be set for a bearer token. Without the endpoint, the form returns an explicit unavailable response and does not store or claim to send the request. Configure a receiving service and update the privacy notice with its identity and retention terms before public launch.
 
 The official contact page currently publishes a telephone number, e-mail and an Aulnay-sous-Bois address. The second office address has an incomplete postal code on the source site; it is omitted pending verification. Confirm the legal company name, registration number, publication director, hosting provider, complete addresses and actual intervention area before publishing.
 
-The current source library contains photographs but no video footage. Consequently, video stabilization, source-audio mixing, slow-motion video and video-specific perspective correction cannot be demonstrated. Photo movement, crop, grading and graphic overlays do not invent missing construction stages.
+The source library contains one short site-visit video, published without its original sound. For the studio, video stabilization, source-audio mixing, slow-motion video and video-specific perspective correction cannot be demonstrated. Photo movement, crop, grading and graphic overlays do not invent missing construction stages.
+
+## Films
+
+The four brand films live in `films/`. `films/timelines.mjs` is the single edit list: picture (`films/Films.tsx`, Remotion) and sound (`films/audio.mjs`) both read it, so cuts, narration and effects stay in sync.
+
+```bash
+node films/prepare.mjs     # graded stills and video frames -> films/.work (ignored by git)
+node films/audio.mjs 0     # soundtrack and WebVTT for film 0-3
+node films/render.mjs 0    # master, web version and poster
+```
+
+`films/masters/` (high-quality masters) and `films/.work/` are git-ignored. Web versions, posters and French subtitles are in `public/films/`; `lib/films.mjs` feeds the gallery and home page. Narration takes are in `films/voix/`. Sound sources and licences are listed in `films/CREDITS.md`; the CC BY credits in the legal notice must stay online.
+
+`scripts/build-logo-dark.mjs` derives the dark-background logo from the untouched original.
 
 ## Checks
 

@@ -2,7 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import ProjectCarousel from "@/components/project-carousel";
-import { getAtelierPhotos, getSiteProjects, mediaUrl } from "@/lib/site-content";
+import FilmPlayer from "@/components/film-player";
+import { films } from "@/lib/films.mjs";
+import { getAtelierMedia, getSiteProjects, mediaUrl, type SiteImage } from "@/lib/site-content";
 
 export const metadata: Metadata = {
   title: "Rénovation complète & aménagement intérieur sur mesure",
@@ -44,16 +46,19 @@ const projectSteps = [
 ];
 
 export default function HomePage() {
+  const mainFilm = films[0];
   const projects = getSiteProjects();
-  const atelierPhotos = getAtelierPhotos();
-  const ctaProject = projects.find((project) => project.slug === "salle-deau-et-dressing");
-  if (!ctaProject) {
-    throw new Error("Les photographies de couverture de la page d’accueil sont indisponibles.");
-  }
-  const hero = mediaUrl("PHOTO-2025-07-21-22-07-16 7.jpg");
-  const workshop = mediaUrl(atelierPhotos[0].path);
-  const detailMain = ctaProject.images[1] ?? ctaProject.cover;
-  const detailSecondary = ctaProject.images[2] ?? detailMain;
+  const atelier = getAtelierMedia();
+  const portfolioImages = projects.flatMap((project) => project.images);
+  // Une image absente cède la place à la suivante ; la page reste toujours disponible.
+  const pick = (file: string): SiteImage | undefined =>
+    portfolioImages.find((image) => image.file === file) ?? portfolioImages[0];
+  const heroImage = atelier.hero ?? portfolioImages[0];
+  const hero = heroImage && mediaUrl(heroImage.path);
+  const [workshopMain, workshopDetail] = atelier.photos;
+  const detailMain = pick("etageres-courbes-detail");
+  const detailSecondary = pick("niche-angle-bibliotheque");
+  const ctaImage = pick("salon-mur-multimedia");
 
   return (
     <div className="home-page">
@@ -65,7 +70,7 @@ export default function HomePage() {
             "@type": "HomeAndConstructionBusiness",
             name: "Atelier ZADAR",
             url: "https://www.atelierzadar.fr",
-            image: `https://www.atelierzadar.fr${hero}`,
+            ...(hero && { image: `https://www.atelierzadar.fr${hero}` }),
             telephone: "+33611896762",
             email: "contact@atelierzadar.fr",
             address: {
@@ -86,14 +91,16 @@ export default function HomePage() {
       />
 
       <section className="home-hero">
-        <Image
-          className="home-hero-image"
-          src={hero}
-          alt="Vue panoramique de l’atelier de menuiserie ZADAR, avec équipements de fabrication et pièces de bois"
-          fill
-          priority
-          sizes="100vw"
-        />
+        {hero && (
+          <Image
+            className="home-hero-image"
+            src={hero}
+            alt={heroImage.alt}
+            fill
+            priority
+            sizes="100vw"
+          />
+        )}
         <div className="home-hero-shade" />
         <div className="home-hero-content">
           <span className="hero-brand-name">ATELIER</span>
@@ -162,6 +169,32 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="films-section home-film section-pad" aria-labelledby="film-titre">
+        <div className="section-heading" data-reveal>
+          <div>
+            <span className="eyebrow">{mainFilm.eyebrow}</span>
+            <h2 id="film-titre">
+              Découvrez l’univers <em>Atelier Zadar</em>
+            </h2>
+          </div>
+          <p>{mainFilm.description}</p>
+        </div>
+        <div data-reveal>
+          <FilmPlayer
+            featured
+            title={mainFilm.title}
+            duration={mainFilm.duration}
+            src={mainFilm.src}
+            poster={mainFilm.poster}
+            subtitles={mainFilm.subtitles}
+            sizes="(max-width: 1240px) 92vw, 1160px"
+          />
+        </div>
+        <Link className="text-link films-more" href="/galerie#films">
+          Voir nos quatre films <span aria-hidden="true">↗</span>
+        </Link>
+      </section>
+
       <section className="services-section section-pad" aria-labelledby="services-title">
         <div className="section-heading" data-reveal>
           <div>
@@ -189,23 +222,27 @@ export default function HomePage() {
       <section className="atelier-feature section-pad" aria-labelledby="atelier-signature-title">
         <div className="atelier-feature-images" data-reveal>
           <div className="atelier-image-main">
-            <Image
-              src={workshop}
-              alt="Préparation et découpe d’un élément d’agencement dans l’atelier ZADAR"
-              fill
-              sizes="(max-width: 760px) 90vw, 46vw"
-              loading="lazy"
-            />
+            {workshopMain && (
+              <Image
+                src={mediaUrl(workshopMain.path)}
+                alt={workshopMain.alt}
+                fill
+                sizes="(max-width: 760px) 90vw, 46vw"
+                loading="lazy"
+              />
+            )}
             <span className="image-note">Un atelier dédié à la fabrication bois</span>
           </div>
           <div className="atelier-image-detail">
-            <Image
-              src={mediaUrl(atelierPhotos[1].path)}
-              alt="Assemblage d’éléments de menuiserie sur mesure"
-              fill
-              sizes="(max-width: 760px) 55vw, 24vw"
-              loading="lazy"
-            />
+            {workshopDetail && (
+              <Image
+                src={mediaUrl(workshopDetail.path)}
+                alt={workshopDetail.alt}
+                fill
+                sizes="(max-width: 760px) 55vw, 24vw"
+                loading="lazy"
+              />
+            )}
           </div>
         </div>
         <div className="atelier-feature-copy" data-reveal>
@@ -273,27 +310,31 @@ export default function HomePage() {
         aria-labelledby="craftsmanship-detail-title"
       >
         <div className="detail-image-stack" data-reveal>
-          <figure className="detail-image-main">
-            <Image
-              src={mediaUrl(detailMain.path)}
-              alt={`${ctaProject.title} — détail d’agencement et de finition`}
-              width={detailMain.width}
-              height={detailMain.height}
-              sizes="(max-width: 820px) 90vw, 52vw"
-              loading="lazy"
-            />
-            <figcaption>La justesse des lignes, jusque dans le détail.</figcaption>
-          </figure>
-          <figure className="detail-image-secondary">
-            <Image
-              src={mediaUrl(detailSecondary.path)}
-              alt={`${ctaProject.title} — détail des matières et du mobilier`}
-              width={detailSecondary.width}
-              height={detailSecondary.height}
-              sizes="(max-width: 820px) 52vw, 25vw"
-              loading="lazy"
-            />
-          </figure>
+          {detailMain && (
+            <figure className="detail-image-main">
+              <Image
+                src={mediaUrl(detailMain.path)}
+                alt={detailMain.alt}
+                width={detailMain.width}
+                height={detailMain.height}
+                sizes="(max-width: 820px) 90vw, 52vw"
+                loading="lazy"
+              />
+              <figcaption>La justesse des lignes, jusque dans le détail.</figcaption>
+            </figure>
+          )}
+          {detailSecondary && (
+            <figure className="detail-image-secondary">
+              <Image
+                src={mediaUrl(detailSecondary.path)}
+                alt={detailSecondary.alt}
+                width={detailSecondary.width}
+                height={detailSecondary.height}
+                sizes="(max-width: 820px) 52vw, 25vw"
+                loading="lazy"
+              />
+            </figure>
+          )}
         </div>
         <div className="craftsmanship-detail-copy" data-reveal>
           <span className="eyebrow">06 — L’exigence du détail</span>
@@ -317,13 +358,9 @@ export default function HomePage() {
       </section>
 
       <section className="home-contact-cta">
-        <Image
-          src={mediaUrl(ctaProject.cover.path)}
-          alt=""
-          fill
-          sizes="100vw"
-          loading="lazy"
-        />
+        {ctaImage && (
+          <Image src={mediaUrl(ctaImage.path)} alt="" fill sizes="100vw" loading="lazy" />
+        )}
         <div className="home-contact-shade" />
         <div className="home-contact-copy" data-reveal>
           <span className="eyebrow eyebrow-light">07 — Parlons de votre projet</span>

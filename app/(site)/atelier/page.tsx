@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
+import PhotoGallery from "@/components/photo-gallery";
 import { ContactBand } from "@/components/site-frame";
-import { getAtelierPhotos, mediaUrl } from "@/lib/site-content";
+import { toGalleryItems } from "@/lib/gallery-items";
+import { getAtelierMedia, mediaUrl } from "@/lib/site-content";
 
 export const metadata: Metadata = {
   title: "Notre atelier & savoir-faire",
@@ -12,13 +14,15 @@ export const metadata: Metadata = {
 };
 
 export default function AtelierPage() {
-  const photos = getAtelierPhotos();
-  const atelierPhotoLabels = [
-    "Préparation et découpe d’un élément en bois en atelier",
-    "Assemblage d’éléments de menuiserie sur mesure",
-    "Éléments d’agencement en cours de fabrication",
-    "Ajustage et préparation des pièces avant installation",
-  ];
+  const { photos, groups: allGroups } = getAtelierMedia();
+  const lead = photos[0];
+  const processPhotos = photos.slice(1, 7);
+  // Les vues déjà présentées plus haut ne sont pas répétées dans les carrousels.
+  const shown = new Set(photos.slice(0, 7).map((photo) => photo.id));
+  const groups = allGroups
+    .map((group) => ({ ...group, images: group.images.filter((image) => !shown.has(image.id)) }))
+    .filter((group) => group.images.length > 0);
+  const bridge = photos[2] ?? lead;
 
   return (
     <>
@@ -35,17 +39,19 @@ export default function AtelierPage() {
             Échanger autour d’un projet <span aria-hidden="true">↗</span>
           </Link>
         </div>
-        <figure className="atelier-hero-image" data-reveal>
-          <Image
-            src={mediaUrl(photos[0].path)}
-            alt={atelierPhotoLabels[0]}
-            width={photos[0].width}
-            height={photos[0].height}
-            priority
-            sizes="(max-width: 800px) 100vw, 52vw"
-          />
-          <figcaption>Préparer la matière, ajuster chaque pièce.</figcaption>
-        </figure>
+        {lead && (
+          <figure className="atelier-hero-image" data-reveal>
+            <Image
+              src={mediaUrl(lead.path)}
+              alt={lead.alt}
+              width={lead.width}
+              height={lead.height}
+              priority
+              sizes="(max-width: 800px) 100vw, 52vw"
+            />
+            <figcaption>Préparer la matière, ajuster chaque pièce.</figcaption>
+          </figure>
+        )}
       </section>
 
       <section className="atelier-principles section-pad">
@@ -84,11 +90,11 @@ export default function AtelierPage() {
           </p>
         </div>
         <div className="atelier-process-grid">
-          {photos.slice(1).map((photo, index) => (
+          {processPhotos.map((photo, index) => (
             <figure key={photo.id} data-reveal>
               <Image
                 src={mediaUrl(photo.path)}
-                alt={atelierPhotoLabels[index + 1]}
+                alt={photo.alt}
                 width={photo.width}
                 height={photo.height}
                 sizes="(max-width: 640px) 100vw, 33vw"
@@ -96,12 +102,27 @@ export default function AtelierPage() {
               />
               <figcaption>
                 <span>0{index + 2}</span>
-                {atelierPhotoLabels[index + 1]}
+                {photo.alt}
               </figcaption>
             </figure>
           ))}
         </div>
       </section>
+
+      {groups.length > 0 && (
+        <section className="gallery-page section-pad" aria-label="L’atelier en images">
+          <div className="category-carousel-list">
+            {groups.map((group) => (
+              <PhotoGallery
+                key={group.id}
+                title={group.title}
+                description={group.description}
+                items={toGalleryItems(group.images)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="atelier-bridge section-pad">
         <div>
@@ -116,14 +137,16 @@ export default function AtelierPage() {
             Voir les réalisations <span aria-hidden="true">↗</span>
           </Link>
         </div>
-        <Image
-          src={mediaUrl(photos[2].path)}
-          alt="Éléments de menuiserie préparés avant leur mise en place"
-          width={photos[2].width}
-          height={photos[2].height}
-          sizes="(max-width: 760px) 100vw, 44vw"
-          loading="lazy"
-        />
+        {bridge && (
+          <Image
+            src={mediaUrl(bridge.path)}
+            alt="Éléments de menuiserie préparés avant leur mise en place"
+            width={bridge.width}
+            height={bridge.height}
+            sizes="(max-width: 760px) 100vw, 44vw"
+            loading="lazy"
+          />
+        )}
       </section>
 
       <ContactBand

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { SiteProject } from "@/lib/site-content";
-import { mediaUrl } from "@/lib/site-content";
+import { mediaUrl } from "@/lib/media-url";
 
 export default function ProjectCard({
   project,

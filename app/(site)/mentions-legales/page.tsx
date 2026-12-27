@@ -47,6 +47,20 @@ export default function MentionsLegalesPage() {
             autorisation préalable de leurs ayants droit.
           </p>
         </section>
+        <section>
+          <h2>Crédits audio des films</h2>
+          <p>
+            Voix off de synthèse : Kokoro-82M (Apache 2.0), d’après le corpus
+            SIWIS, Université d’Édimbourg (
+            <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>).
+            Piano : Salamander Grand Piano, Alexander Holm (
+            <a href="https://creativecommons.org/licenses/by/3.0/deed.fr">CC BY 3.0</a>).
+            Cordes, harpe et percussions : VSCO 2 Community Edition (CC0).
+            Sons de menuiserie :{" "}
+            <a href="https://commons.wikimedia.org/wiki/Category:Work_With_Sounds">Work With Sounds</a>{" "}
+            (CC BY 4.0), extraits montés et mixés.
+          </p>
+        </section>
       </article>
     </>
   );

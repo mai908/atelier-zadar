@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 export type GalleryItem = {
   id: string;
@@ -16,10 +18,14 @@ export default function PhotoGallery({
   items,
   title,
   description,
+  href,
+  linkLabel = "Voir le projet",
 }: {
   items: GalleryItem[];
   title: string;
   description?: string;
+  href?: string;
+  linkLabel?: string;
 }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -89,9 +95,16 @@ export default function PhotoGallery({
     <section className="category-carousel" aria-label={title} data-reveal>
       <div className="carousel-heading">
         <div>
-          <span className="eyebrow">{String(items.length).padStart(2, "0")} photographies</span>
+          <span className="eyebrow">
+            {String(items.length).padStart(2, "0")} photographie{items.length > 1 ? "s" : ""}
+          </span>
           <h2>{title}</h2>
           {description && <p>{description}</p>}
+          {href && (
+            <Link className="text-link" href={href}>
+              {linkLabel} <span aria-hidden="true">↗</span>
+            </Link>
+          )}
         </div>
         <div className="carousel-controls" aria-label={`Navigation : ${title}`}>
           <button
@@ -157,7 +170,8 @@ export default function PhotoGallery({
         </div>
       )}
 
-      {activeItem && (
+      {/* Hors de la section : son animation (transform) empêcherait le plein écran. */}
+      {activeItem && createPortal(
         <div
           className="gallery-lightbox"
           role="dialog"
@@ -213,7 +227,8 @@ export default function PhotoGallery({
           <span className="lightbox-count" aria-live="polite">
             {String(activeIndex + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
           </span>
-        </div>
+        </div>,
+        document.querySelector(".site-shell") ?? document.body,
       )}
     </section>
   );

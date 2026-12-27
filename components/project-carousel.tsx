@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SiteProject } from "@/lib/site-content";
-import { mediaUrl } from "@/lib/site-content";
+import { mediaUrl } from "@/lib/media-url";
 
 export default function ProjectCarousel({ projects }: { projects: SiteProject[] }) {
   const viewportRef = useRef<HTMLDivElement>(null);

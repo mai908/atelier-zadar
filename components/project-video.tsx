@@ -17,9 +17,10 @@ export default function ProjectVideo({
   height: number;
 }) {
   const [isPlaying, setIsPlaying] = useState(false);
+  const orientation = height > width ? "is-portrait" : "";
 
   return (
-    <div className={`project-video ${isPlaying ? "is-playing" : ""}`}>
+    <div className={`project-video ${orientation} ${isPlaying ? "is-playing" : ""}`}>
       {isPlaying ? (
         <video src={src} controls autoPlay playsInline preload="metadata" poster={poster}>
           Votre navigateur ne prend pas en charge la lecture de cette vidéo.

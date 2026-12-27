@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "media:portfolio": "node scripts/build-portfolio-media.mjs",
     "media:manifest": "node scripts/build-media-manifest.mjs",
     "predev": "npm run media:manifest",
     "dev": "next dev",

@@ -6,7 +6,7 @@ import { getSiteProjects } from "@/lib/site-content";
 export const metadata: Metadata = {
   title: "Nos réalisations — Menuiserie & agencement",
   description:
-    "Découvrez les réalisations de l’Atelier ZADAR : agencements de boutiques et restaurants, menuiseries intérieures, mobilier et rangements sur mesure.",
+    "Découvrez les réalisations de l’Atelier ZADAR : salons, chambres, entrées, espaces de travail, mobilier et rangements sur mesure.",
   alternates: { canonical: "/realisations" },
 };
 
@@ -18,7 +18,7 @@ export default function RealisationsPage() {
       <PageIntro
         eyebrow="Le portfolio ZADAR"
         title="Des espaces singuliers, des réalisations sur mesure."
-        description="Boutiques, lieux de restauration et intérieurs résidentiels : chaque réalisation répond à un lieu, à des usages et à une intention."
+        description="Salons, chambres, entrées et espaces de travail : chaque réalisation répond à un lieu, à des usages et à une intention."
       />
       <section className="portfolio-list section-pad" aria-label="Réalisations">
         <div className="portfolio-intro" data-reveal>

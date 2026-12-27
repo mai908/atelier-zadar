@@ -1,7 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import { ActiveNavLinks, NavLinksList } from "@/components/nav-links";
 
-export const brandLogo = "/%20ZADAR%20logo.png";
+// Déclinaison du logo original pour fonds sombres (scripts/build-logo-dark.mjs).
+export const brandLogo = "/media/marque/zadar-logo-fond-sombre.webp";
 
 const navigation = [
   { href: "/", label: "Accueil", icon: "home" },
@@ -81,12 +84,7 @@ export function SiteHeader() {
         />
       </Link>
       <nav className="desktop-navigation" aria-label="Navigation principale">
-        {navigation.map((item) => (
-          <Link key={item.href} href={item.href}>
-            <NavigationIcon name={item.icon} />
-            <span>{item.label}</span>
-          </Link>
-        ))}
+        <NavigationLinks />
       </nav>
       <Link
         className="button button-small header-cta"
@@ -97,16 +95,25 @@ export function SiteHeader() {
         <span className="header-cta-mobile-label">Devis</span>
         <span aria-hidden="true">↗</span>
       </Link>
-      <MobileNavigation links={navigation} />
+      <MobileNavigation />
     </header>
   );
 }
 
-function MobileNavigation({
-  links,
-}: {
-  links: typeof navigation;
-}) {
+function NavigationLinks() {
+  const links = navigation.map(({ href, label, icon }) => ({
+    href,
+    label,
+    icon: <NavigationIcon name={icon} />,
+  }));
+  return (
+    <Suspense fallback={<NavLinksList links={links} />}>
+      <ActiveNavLinks links={links} />
+    </Suspense>
+  );
+}
+
+function MobileNavigation() {
   return (
     <details className="mobile-navigation">
       <summary aria-label="Ouvrir le menu de navigation">
@@ -117,12 +124,7 @@ function MobileNavigation({
         </span>
       </summary>
       <nav aria-label="Navigation mobile">
-        {links.map((item) => (
-          <Link key={item.href} href={item.href}>
-            <NavigationIcon name={item.icon} />
-            <span>{item.label}</span>
-          </Link>
-        ))}
+        <NavigationLinks />
         <Link className="mobile-quote-link" href="/contact#demande-de-devis">
           Parlons de votre projet <span aria-hidden="true">↗</span>
         </Link>

@@ -34,10 +34,10 @@ export const metadata: Metadata = {
     url: "/",
     images: [
       {
-        url: "/PHOTO-2025-10-05-21-42-02.jpg",
-        width: 2048,
-        height: 1536,
-        alt: "Agencement intérieur réalisé par l’Atelier ZADAR",
+        url: "/media/partage.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Bar sur mesure en bois et pierre, agencement Atelier ZADAR",
       },
     ],
   },
