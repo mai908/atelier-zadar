@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageIntro } from "@/components/site-frame";
 
 export const metadata: Metadata = {
@@ -25,11 +26,10 @@ export default function ConfidentialitePage() {
             facultatif.
           </p>
           <p>
-            La préversion locale n’enregistre pas et ne transmet pas les
-            formulaires : aucun canal de réception n’est configuré. Avant
-            l’activation du formulaire, l’éditeur doit confirmer le responsable
-            de traitement, le prestataire destinataire, la base juridique et la
-            durée de conservation applicable.
+            Votre demande est envoyée par connexion chiffrée à la messagerie de
+            l’Atelier ZADAR. Elle peut aussi être inscrite dans notre registre
+            privé de suivi des demandes, hébergé par Google. Elle n’est ni
+            vendue, ni utilisée pour de la publicité.
           </p>
         </section>
         <section>
@@ -38,7 +38,7 @@ export default function ConfidentialitePage() {
             Pour toute demande concernant vos données, écrivez à{" "}
             <a href="mailto:contact@atelierzadar.fr">contact@atelierzadar.fr</a>.
             L’identité juridique du responsable de traitement reste à compléter
-            dans les mentions légales avant la mise en ligne.
+            dans les <Link href="/mentions-legales">mentions légales</Link>.
           </p>
         </section>
         <section>

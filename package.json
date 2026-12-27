@@ -12,6 +12,7 @@
     "start": "next start",
     "lint": "eslint",
     "rapport": "node --env-file-if-exists=.env.local reporting/rapport-local.mjs",
+    "essai:contact": "node --env-file=.env.local scripts/essai-envoi-contact.mjs",
     "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {

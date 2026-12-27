@@ -12,13 +12,14 @@ Rapport de 8 h (heure de Paris) en HTML, et rapport mensuel en PDF. Uniquement d
 | Contenu | Source | Variables |
 |---|---|---|
 | Santé du site, préparation GEO, mentions légales | Le site public | aucune |
-| Marchés publics d'Île-de-France | BOAMP, données ouvertes | aucune |
+| Marchés publics d'Île-de-France et européens | BOAMP et TED, données ouvertes | aucune |
+| Entreprises à approcher, salons | BODACC et sites officiels | aucune |
 | Scores de performance et SEO | Google PageSpeed (gratuit) | `ZADAR_PAGESPEED_KEY` |
 | Clics, impressions, requêtes | Google Search Console (gratuit) | compte de service, `ZADAR_GSC_SITE` |
 | Trafic, visites venues des IA | Google Analytics 4 (gratuit) | compte de service, `ZADAR_GA4_PROPERTY` |
-| Prospects, prospection, devis, LinkedIn, consultations privées | Classeur Google Sheets | compte de service, `ZADAR_SHEET_ID` |
+| Demandes du site, prospects, prospection, devis, LinkedIn, consultations privées | Classeur Google Sheets | compte de service, `ZADAR_SHEET_ID` |
 
-Compte de service : `ZADAR_GOOGLE_CLIENT_EMAIL` et `ZADAR_GOOGLE_PRIVATE_KEY`, avec un accès en lecture seule à chaque service.
+Compte de service : `ZADAR_GOOGLE_CLIENT_EMAIL` et `ZADAR_GOOGLE_PRIVATE_KEY`, en lecture seule partout, sauf le classeur : partagé avec le compte de service comme **éditeur**, pour y inscrire les demandes du formulaire.
 
 - **Search Console** : ajouter la propriété « Préfixe de l'URL » `https://www.atelierzadar.fr/` et la valider par balise HTML. La propriété « Domaine » demande une modification DNS : ne pas l'utiliser.
 - **Analytics** : le site n'a pas encore de mesure d'audience. L'installer demande un recueil du consentement et une mise à jour de la politique de confidentialité.
@@ -26,6 +27,7 @@ Compte de service : `ZADAR_GOOGLE_CLIENT_EMAIL` et `ZADAR_GOOGLE_PRIVATE_KEY`, a
 
 ### Onglets du classeur (première ligne = titres exacts)
 
+- `Demandes site` : rempli par le formulaire. Référence, Date, Nom, Téléphone, E-mail, Localisation, Travaux, Budget, Description, Envoi, Accord le, Suivi. Suivi : `À traiter`, `Traitée` ou `Indésirable`. Le rapport ne reprend ni nom ni coordonnées.
 - `Prospects` : Date, Entreprise, Contact, Source, Statut, Prochaine action, Échéance. Statut `Qualifié` pour entrer dans le rapport.
 - `Prospection` : Date, Entreprise, Canal, Type, Traité. Type : `Envoi`, `Relance` ou `Réponse`. Traité : `Oui` une fois la réponse donnée.
 - `Devis` : Date, Client, Projet, Montant HT, Étape, Prochaine action, Échéance. Les étapes `Gagné` et `Perdu` ferment le dossier.
@@ -33,6 +35,14 @@ Compte de service : `ZADAR_GOOGLE_CLIENT_EMAIL` et `ZADAR_GOOGLE_PRIVATE_KEY`, a
 - `Appels d'offres privés` : Date, Donneur d'ordre, Objet, Lieu, Échéance, Lien.
 
 Dates au format 27/12/2026.
+
+## Formulaire de contact
+
+Le site envoie chaque demande à contact@atelierzadar.fr par la boîte existante (`ZADAR_SMTP_*` ci-dessous), puis l'inscrit dans l'onglet `Demandes site` si le classeur est connecté. Le visiteur voit la confirmation seulement si le serveur de messagerie a accepté le message.
+
+    npm run essai:contact   # envoie une vraie demande d'essai et vérifie son arrivée
+
+Changer le mot de passe de la boîte impose de le mettre à jour dans Vercel, puis de redéployer.
 
 ## Envoi
 
@@ -42,7 +52,7 @@ L'envoi passe par la boîte existante, en connexion chiffrée. Aucun changement 
 |---|---|
 | `ZADAR_REPORT_ENABLED` | `oui` pour autoriser l'envoi. Toute autre valeur le bloque. |
 | `ZADAR_REPORT_TO` | Destinataires séparés par des virgules, `@atelierzadar.fr` uniquement |
-| `ZADAR_SMTP_HOST`, `ZADAR_SMTP_PORT` | Serveur d'envoi fourni par l'hébergeur des e-mails (port 465 par défaut) |
+| `ZADAR_SMTP_HOST`, `ZADAR_SMTP_PORT` | Serveur d'envoi fourni par l'hébergeur des e-mails (`mail.enter-system.com`, port 465) |
 | `ZADAR_SMTP_USER`, `ZADAR_SMTP_PASSWORD` | Boîte `@atelierzadar.fr` expéditrice |
 | `CRON_SECRET` | 16 caractères ou plus, joint par Vercel à chaque déclenchement |
 

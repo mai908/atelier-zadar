@@ -22,7 +22,20 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Anciennes pages projet, remplacées par le nouveau portfolio.
   async redirects() {
-    return [
+    // Adresses devinées par les visiteurs, les anciens liens et les navigateurs.
+    const guesses = Object.entries({
+      "/": ["accueil", "home", "index.html", "index.php"],
+      "/#services-title": ["services", "nos-services"],
+      "/realisations": ["projets", "nos-realisations", "portfolio"],
+      "/galerie": ["photos"],
+      "/contact": ["a-propos", "devis", "demande-de-devis"],
+      "/confidentialite": ["politique-de-confidentialite"],
+      "/apple-icon.png": ["apple-touch-icon.png", "apple-touch-icon-precomposed.png"],
+      "/manifest.webmanifest": ["site.webmanifest", "manifest.json"],
+    }).flatMap(([destination, sources]) =>
+      sources.map((source) => ({ source: `/${source}`, destination, permanent: false })),
+    );
+    const formerProjects = [
       "maison-stella-suzie",
       "la-pomme-de-kebab",
       "restaurant-aux-lignes-chaleureuses",
@@ -33,6 +46,7 @@ const nextConfig: NextConfig = {
       destination: "/realisations",
       permanent: true,
     }));
+    return [...guesses, ...formerProjects];
   },
   turbopack: {
     rules: {

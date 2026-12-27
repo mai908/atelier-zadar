@@ -52,3 +52,6 @@ next-env.d.ts
 
 # rapports générés (données commerciales)
 /rapports/
+
+# base commerciale et projets de posts (données commerciales)
+/classeur/

@@ -1,6 +1,8 @@
 import { googleToken } from "./google.mjs";
 import { addDays, formatDay, reportPeriod } from "./periodes.mjs";
 import * as sources from "./sources.mjs";
+import { contactReady } from "../lib/contact.mjs";
+import * as watch from "./veille.mjs";
 
 const readers = {
   health: sources.siteHealth,
@@ -9,9 +11,13 @@ const readers = {
   search: sources.searchConsole,
   traffic: sources.traffic,
   linkedIn: sources.linkedIn,
+  siteRequests: sources.siteRequests,
   leads: sources.leads,
   publicTenders: sources.publicTenders,
+  europeanTenders: watch.europeanTenders,
   privateTenders: sources.privateTenders,
+  companies: watch.newCompanies,
+  fairs: watch.tradeFairs,
   outreach: sources.outreach,
   quotes: sources.quotes,
 };
@@ -49,6 +55,9 @@ export function priorities(data, period, env = {}) {
   for (const row of quotes?.due ?? []) {
     actions.push(`Devis ${row.Client} (${row.Projet}) : ${row["Prochaine action"] || "action à définir"}, échéance du ${row["Échéance"]}.`);
   }
+  for (const row of read("siteRequests")?.waiting ?? []) {
+    actions.push(`Répondre à la demande ${row["Référence"]} : ${row.Travaux}, ${row.Localisation}${row.Envoi.startsWith("Échec") ? " (e-mail non reçu, voir le classeur)" : ""}.`);
+  }
   for (const row of read("outreach")?.waiting ?? []) actions.push(`Répondre à ${row.Entreprise} (${row.Canal}).`);
   for (const row of read("leads")?.due ?? []) {
     actions.push(`Prospect ${row.Entreprise} : ${row["Prochaine action"] || "action à définir"}.`);
@@ -59,13 +68,24 @@ export function priorities(data, period, env = {}) {
       actions.push(`Décider d’une réponse avant le ${formatDay(notice.deadline)} : ${shorten(notice.title)} (${notice.buyer}).`);
     }
   }
+  for (const notice of read("europeanTenders")?.notices ?? []) {
+    if (notice.local && notice.relevance === "forte" && notice.deadline <= soon) {
+      actions.push(`Décider d’une réponse avant le ${formatDay(notice.deadline)} : ${shorten(notice.title)} (${notice.buyer}).`);
+    }
+  }
   for (const tender of read("privateTenders")?.open ?? []) {
     if (tender.deadline && tender.deadline <= soon) {
       actions.push(`Décider d’une réponse avant le ${formatDay(tender.deadline)} : ${shorten(tender.title)} (${tender.buyer}).`);
     }
   }
   // Sur Vercel seulement : un poste local ne connaît pas la configuration de production.
-  if (env.VERCEL && !env.ZADAR_CONTACT_WEBHOOK_URL) actions.push("Connecter le formulaire de devis : il ne transmet aucune demande.");
+  if (env.VERCEL && !contactReady(env)) actions.push("Connecter le formulaire de devis : il ne peut transmettre aucune demande.");
+  const fairs = read("fairs")?.fairs ?? [];
+  for (const fair of fairs) {
+    if (fair.days >= 0 && fair.days <= 21) actions.push(`Salon ${fair.name} (${fair.city}) dans ${fair.days} jour(s) : décider d’une visite.`);
+  }
+  const changed = fairs.filter(({ confirmed }) => confirmed === false).map(({ name }) => name);
+  if (changed.length) actions.push(`Revérifier les dates de salon : ${changed.join(", ")}.`);
   if (health?.legalIncomplete) actions.push("Compléter les mentions légales, encore provisoires en ligne.");
   return { list: actions.slice(0, 7), more: Math.max(0, actions.length - 7) };
 }

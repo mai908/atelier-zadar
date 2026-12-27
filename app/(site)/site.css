@@ -1771,6 +1771,19 @@
   background: rgba(213, 201, 186, 0.2);
 }
 
+.contact-form .form-error {
+  display: block;
+  margin-top: 6px;
+  color: #8a2f1b;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.contact-form [aria-invalid="true"] {
+  border-color: #8a2f1b;
+}
+
 .legal-content {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

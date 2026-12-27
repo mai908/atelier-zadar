@@ -6,6 +6,7 @@ import { mailMessage, mailSettings } from "../reporting/envoi.mjs";
 import { parisHour, parseDay, reportPeriod } from "../reporting/periodes.mjs";
 import { buildReport } from "../reporting/rapport.mjs";
 import { renderHtml, renderText } from "../reporting/rendu.mjs";
+import { europeanTenders, newCompanies, prospectSegment, tradeFairs } from "../reporting/veille.mjs";
 import { amount, sheetColumns, sheetRows, tenderRelevance } from "../reporting/sources.mjs";
 
 const now = new Date("2026-12-27T07:00:00Z");
@@ -123,4 +124,33 @@ test("the e-mail is complete, built in memory only", async () => {
   const text = renderText(report);
   assert.match(text, /## Priorités du jour/);
   assert.doesNotMatch(text, /<\/?(td|p|table|span)|&#/);
+});
+
+test("company leads keep legal entities only and follow the trade", async () => {
+  const notice = (id, type, activity, family = "creation") => ({
+    id, registre: [id], dateparution: "2026-12-26", familleavis: family, ville: "Paris", cp: "75001", url_complete: "https://www.bodacc.fr/",
+    listepersonnes: JSON.stringify({ personne: { typePersonne: type, denomination: `Société ${id}`, nom: "Privé", administration: "Président : Privé" } }),
+    listeetablissements: JSON.stringify({ etablissement: { activite: activity } }),
+  });
+  const results = [notice("1", "pm", "Exploitation d’un hôtel"), notice("2", "pp", "Restaurant"), notice("3", "pm", "Restaurant", "vente"), notice("3", "pm", "Restaurant"), notice("4", "pm", "Livraison de repas pour restaurants")];
+  const { data } = await newCompanies({ period: reportPeriod("quotidien", now), fetcher: async () => json({ results, total_count: 5 }) });
+  assert.deepEqual(data.companies.map(({ name, segment }) => [name, segment]), [["Société 3", "Restauration"], ["Société 1", "Hôtellerie"]]);
+  assert.doesNotMatch(JSON.stringify(data), /Privé/);
+  assert.equal(prospectSegment("Architecture logicielle et logiciel"), null);
+});
+
+test("European notices need an open deadline and a matching trade", async () => {
+  const notice = (number, title, deadline, place) => ({ "publication-number": number, "notice-title": { fra: title }, "buyer-name": { fra: ["Ville"] }, "publication-date": "2026-12-26+01:00", "deadline-receipt-tender-date-lot": deadline, "place-of-performance": [place] });
+  const notices = [notice("1", "Agencement d’une école", ["2027-02-01+01:00"], "FRK26"), notice("2", "Menuiserie intérieure", ["2026-12-01+01:00", "2027-02-03+01:00"], "FR101"), notice("3", "Agencement", ["2026-12-01+01:00"], "FR101"), notice("4", "Fourniture de papier", ["2027-02-01+01:00"], "FR101")];
+  const { data } = await europeanTenders({ period: reportPeriod("quotidien", now), fetcher: async () => json({ notices }) });
+  assert.deepEqual(data.notices.map(({ url, deadline }) => [url.split("/").pop(), deadline]), [["2", "2027-02-03"], ["1", "2027-02-01"]]);
+});
+
+test("a changed official page asks for the fair date to be checked", async () => {
+  const { data } = await tradeFairs({ period: reportPeriod("quotidien", now), fetcher: async () => new Response("<p>January 21–25, 2027</p>") });
+  const state = Object.fromEntries(data.fairs.map(({ name, confirmed }) => [name, confirmed]));
+  assert.equal(state["Sirha Lyon"], true);
+  assert.equal(state.MIPIM, false);
+  assert.equal(state["Maison&Objet"], null);
+  assert.equal(state.Batimat, undefined);
 });

@@ -109,17 +109,40 @@ function sections({ data, period }) {
             `${link(notice.url, notice.title)}<br><span style="font-size:13px;color:${brown}">${e(notice.buyer)} (${e(notice.departments.join(", "))}). Réponse avant le ${e(formatDay(notice.deadline))}. Pertinence ${e(notice.relevance)}${notice.isNew ? ". <strong>Nouveau</strong>" : ""}</span>`) +
           small("Pertinence estimée d’après les mots de l’objet : à confirmer à la lecture du dossier.");
       }, "BOAMP"),
+      `<h3 style="margin:14px 0 8px;font:600 15px/1.4 ${sans};color:${brown}">Marchés européens, France entière (TED)</h3>`,
+      block(data.europeanTenders, ({ notices }) =>
+        paragraph(`${notices.length} consultation(s) ouverte(s) à examiner, dont ${notices.filter(({ local }) => local).length} en Île-de-France et ${notices.filter(({ isNew }) => isNew).length} nouvelle(s).`) +
+        (notices.length ? limited(notices, 8, (notice) =>
+          `${link(notice.url, notice.title)}<br><span style="font-size:13px;color:${brown}">${e(notice.buyer)}. Réponse avant le ${e(formatDay(notice.deadline))}${notice.local ? ". Île-de-France" : ""}${notice.isNew ? ". <strong>Nouveau</strong>" : ""}</span>`) : ""), "TED"),
       `<h3 style="margin:14px 0 8px;font:600 15px/1.4 ${sans};color:${brown}">Consultations privées</h3>`,
       block(data.privateTenders, ({ open }) =>
         open.length
           ? limited(open, 8, (tender) => `${link(tender.url, tender.title)}<br><span style="font-size:13px;color:${brown}">${e(tender.buyer)}. ${tender.deadline ? `Réponse avant le ${e(formatDay(tender.deadline))}` : "Échéance non communiquée"}</span>`)
           : paragraph("Aucune consultation privée ouverte dans le classeur."), "Consultations privées"),
     ]],
+    ["Entreprises à approcher en Île-de-France", [
+      block(data.companies, ({ companies }) =>
+        companies.length
+          ? limited(companies, 10, (company) =>
+              `${link(company.url, company.name)}, ${e(company.city)}<br><span style="font-size:13px;color:${brown}">${e(company.segment)}. ${e(company.event)}, annonce du ${e(formatDay(company.date))}</span>`) +
+            small("Annonces légales officielles (BODACC). Pistes à qualifier : aucun message n’est envoyé.")
+          : paragraph("Aucune nouvelle annonce correspondante."), "BODACC"),
+    ]],
+    ["Salons professionnels", [
+      block(data.fairs, ({ fairs }) =>
+        fairs.length
+          ? limited(fairs, 6, (fair) =>
+              `${link(fair.url, fair.name)}, ${e(fair.city)} (${e(fair.country)}) : ${e(range(fair))}<br><span style="font-size:13px;color:${brown}">${e(fair.audience)}. ${fair.days > 0 ? `Dans ${fair.days} jours` : "En cours"}. ${fair.confirmed ? "Date vérifiée ce jour sur le site officiel" : fair.confirmed === false ? "<strong>Date à revérifier</strong>" : "Date à confirmer sur le site officiel"}</span>`)
+          : paragraph("Aucun salon suivi dans les douze prochains mois."), "Salons"),
+    ]],
     ["Prospection commerciale et réponses", [
       block(data.outreach, ({ sent, followUps, replies, waiting }) =>
         figures([["Envois", number(sent)], ["Relances", number(followUps)], ["Réponses reçues", number(replies.length)], ["À traiter", number(waiting.length)]]), "Prospection"),
     ]],
     ["Demandes de devis et suivi commercial", [
+      block(data.siteRequests, ({ received, waiting }) =>
+        paragraph(`${received.length} demande(s) reçue(s) par le site, ${waiting.length} à traiter.`) +
+        (received.length ? limited(received, 8, (row) => `<strong>${e(row["Référence"])}</strong>, ${e(row.Travaux)}, ${e(row.Localisation)}. Budget : ${e(row.Budget)}`) : ""), "Demandes du site"),
       block(data.quotes, ({ received, stages }) =>
         paragraph(`${received.length} nouvelle(s) demande(s) sur la période.`) +
         (stages.length

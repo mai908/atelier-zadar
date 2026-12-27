@@ -1,6 +1,6 @@
 import { createSign } from "node:crypto";
 
-// Un seul compte de service Google, en lecture seule, pour Search Console, Analytics et le classeur commercial.
+// Un seul compte de service Google. Le rapport ne demande que la lecture ; le formulaire demande l'écriture du classeur.
 const scopes = [
   "https://www.googleapis.com/auth/webmasters.readonly",
   "https://www.googleapis.com/auth/analytics.readonly",
@@ -9,11 +9,11 @@ const scopes = [
 
 const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
 
-export async function googleToken(env, fetcher, now) {
+export async function googleToken(env, fetcher, now, scope = scopes) {
   const issued = Math.floor(now.getTime() / 1000);
   const unsigned = `${encode({ alg: "RS256", typ: "JWT" })}.${encode({
     iss: env.ZADAR_GOOGLE_CLIENT_EMAIL,
-    scope: scopes,
+    scope,
     aud: "https://oauth2.googleapis.com/token",
     iat: issued,
     exp: issued + 600,

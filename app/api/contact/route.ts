@@ -1,142 +1,81 @@
-type ContactPayload = {
-  fullName: string;
-  phone: string;
-  email: string;
-  location: string;
-  workType: string;
-  description: string;
-  budget: string;
-  privacyConsent: boolean;
-  website: string;
-};
+import {
+  contactReady,
+  contactReference,
+  deliverContact,
+  registerContact,
+  registerReady,
+  tooManyRequests,
+} from "@/lib/contact.mjs";
+import { checkContact } from "@/lib/contact-fields.mjs";
 
-const fieldLimits = {
-  fullName: 120,
-  phone: 40,
-  email: 254,
-  location: 120,
-  workType: 100,
-  description: 4000,
-} as const;
+export const maxDuration = 60;
 
-function isContactPayload(value: unknown): value is ContactPayload {
-  if (!value || typeof value !== "object") return false;
-  const payload = value as Record<string, unknown>;
-  return (
-    Object.entries(fieldLimits).every(
-      ([field, limit]) =>
-        typeof payload[field] === "string" &&
-        (payload[field] as string).trim().length > 0 &&
-        (payload[field] as string).length <= limit,
-    ) &&
-    typeof payload.budget === "string" &&
-    payload.budget.length <= 80 &&
-    typeof payload.privacyConsent === "boolean" &&
-    typeof payload.website === "string"
-  );
-}
+const reply = (status: number, message: string, extra: object = {}) =>
+  Response.json({ message, ...extra }, { status, headers: { "Cache-Control": "no-store" } });
 
-function invalidRequest(message: string, status = 400) {
-  return Response.json({ message }, { status });
+const byPhone = "Appelez-nous au 06 11 89 67 62 ou écrivez à contact@atelierzadar.fr.";
+const code = (error: unknown) => (error as { code?: string }).code ?? "unknown";
+
+function sameSite(request: Request) {
+  const origin = request.headers.get("origin");
+  try {
+    return origin !== null && new URL(origin).host === request.headers.get("host");
+  } catch {
+    return false;
+  }
 }
 
 export async function POST(request: Request) {
-  const rawBody = await request.text();
-  if (rawBody.length > 12_000) {
-    return invalidRequest("Le formulaire dépasse la taille autorisée.");
+  if (!sameSite(request) || !request.headers.get("content-type")?.startsWith("application/json")) {
+    return reply(403, "Cette demande n’a pas été acceptée.");
   }
+  const body = await request.text();
+  if (body.length > 12_000) return reply(413, "Votre demande est trop longue. Merci de la raccourcir.");
 
-  let submitted: unknown;
+  let payload: Record<string, unknown>;
   try {
-    submitted = JSON.parse(rawBody);
+    payload = JSON.parse(body);
   } catch {
-    return invalidRequest("Le contenu du formulaire est invalide.");
+    return reply(400, "Le contenu du formulaire est illisible. Merci de recharger la page.");
   }
 
-  if (!isContactPayload(submitted)) {
-    return invalidRequest("Merci de vérifier les champs obligatoires du formulaire.");
+  // Champ invisible rempli : c'est un robot.
+  if (payload?.website) return reply(400, "Cette demande n’a pas été acceptée.");
+  const { request: contact, errors } = checkContact(payload);
+  if (Object.keys(errors).length) {
+    return reply(422, "Merci de vérifier les champs signalés.", { errors });
   }
-  if (submitted.website.trim()) {
-    return invalidRequest("La demande n’a pas été acceptée.");
+  // Personne ne remplit six champs en moins de trois secondes.
+  if (!(Number(payload.elapsed) >= 3000)) {
+    return reply(429, "Merci de patienter quelques secondes, puis d’envoyer à nouveau votre demande.");
   }
-  if (!submitted.privacyConsent) {
-    return invalidRequest("L’accord de traitement des informations est obligatoire.");
+  if (tooManyRequests(request.headers.get("x-real-ip") ?? "local")) {
+    return reply(429, `Plusieurs demandes viennent d’être envoyées. Réessayez dans dix minutes. ${byPhone}`);
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(submitted.email)) {
-    return invalidRequest("L’adresse e-mail n’est pas valide.");
-  }
-
-  const webhookUrl = process.env.ZADAR_CONTACT_WEBHOOK_URL;
-  if (!webhookUrl) {
-    return Response.json(
-      {
-        message:
-          "Le formulaire n’est pas configuré : votre demande n’a pas été envoyée. Contactez-nous par téléphone ou par e-mail.",
-      },
-      { status: 503 },
-    );
+  if (!contactReady()) {
+    console.error("ZADAR contact mail is not configured");
+    return reply(503, `Votre demande n’a pas pu être envoyée : le service est indisponible. ${byPhone}`);
   }
 
-  let target: URL;
+  const reference = contactReference();
+  let delivered = true;
   try {
-    target = new URL(webhookUrl);
-  } catch {
-    return Response.json(
-      { message: "Le canal de réception du formulaire est mal configuré." },
-      { status: 503 },
-    );
-  }
-  if (target.protocol !== "https:" && target.hostname !== "localhost" && target.hostname !== "127.0.0.1") {
-    return Response.json(
-      { message: "Le canal de réception doit utiliser une connexion sécurisée." },
-      { status: 503 },
-    );
-  }
-
-  const token = process.env.ZADAR_CONTACT_WEBHOOK_TOKEN;
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (token) headers.Authorization = `Bearer ${token}`;
-
-  try {
-    const response = await fetch(target, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        fullName: submitted.fullName.trim(),
-        phone: submitted.phone.trim(),
-        email: submitted.email.trim(),
-        location: submitted.location.trim(),
-        workType: submitted.workType.trim(),
-        description: submitted.description.trim(),
-        budget: submitted.budget.trim(),
-        privacyConsent: submitted.privacyConsent,
-        submittedAt: new Date().toISOString(),
-      }),
-      cache: "no-store",
-      redirect: "error",
-      signal: AbortSignal.timeout(12_000),
-    });
-
-    if (!response.ok) {
-      console.error("ZADAR contact webhook rejected a request", response.status);
-      return Response.json(
-        {
-          message:
-            "Le service de réception n’a pas accepté votre demande. Contactez-nous directement par téléphone ou par e-mail.",
-        },
-        { status: 502 },
-      );
-    }
+    await deliverContact(contact, reference);
   } catch (error) {
-    console.error("ZADAR contact webhook request failed", error);
-    return Response.json(
-      {
-        message:
-          "Le service de réception est momentanément indisponible. Votre demande n’a pas été transmise.",
-      },
-      { status: 502 },
-    );
+    delivered = false;
+    // Le code suffit au diagnostic : le message d'erreur peut contenir des données personnelles.
+    console.error("ZADAR contact mail failed", reference, code(error));
+  }
+  if (registerReady()) {
+    try {
+      await registerContact(contact, reference, delivered);
+    } catch (error) {
+      // L'e-mail contient toute la demande : le visiteur n'a pas à la renvoyer.
+      console.error("ZADAR contact register failed", reference, code(error));
+    }
   }
 
-  return Response.json({ message: "Votre demande a bien été transmise." });
+  return delivered
+    ? reply(200, "Votre demande a bien été transmise.", { reference })
+    : reply(502, `Votre demande n’a pas pu être envoyée. Merci de réessayer dans quelques minutes. ${byPhone}`);
 }

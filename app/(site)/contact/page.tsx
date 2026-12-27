@@ -57,13 +57,6 @@ export default function ContactPage() {
             Laissez-nous les premières informations utiles. Un budget indicatif
             est facultatif.
           </p>
-          {!process.env.ZADAR_CONTACT_WEBHOOK_URL && (
-            <p className="form-config-note">
-              L’envoi en ligne n’est pas encore configuré sur cette préversion.
-              Votre demande ne sera pas enregistrée ; contactez-nous directement
-              par téléphone ou par e-mail.
-            </p>
-          )}
         </div>
         <ContactForm />
       </section>

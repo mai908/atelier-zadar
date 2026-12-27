@@ -140,6 +140,7 @@ const plain = (value) =>
   String(value ?? "").trim().normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/[’']/g, " ").toLowerCase();
 
 export const sheetColumns = {
+  "Demandes site": ["Référence", "Date", "Localisation", "Travaux", "Budget", "Envoi", "Suivi"],
   Prospects: ["Date", "Entreprise", "Contact", "Source", "Statut", "Prochaine action", "Échéance"],
   Prospection: ["Date", "Entreprise", "Canal", "Type", "Traité"],
   Devis: ["Date", "Client", "Projet", "Montant HT", "Étape", "Prochaine action", "Échéance"],
@@ -188,6 +189,12 @@ const due = (row, today) => {
   const day = parseDay(row["Échéance"]);
   return day !== null && day <= today;
 };
+
+/** Demandes du formulaire : ni nom ni coordonnées dans le rapport, la référence suffit à les retrouver. */
+export const siteRequests = sheet("Demandes site", (rows, period) => ({
+  received: rows.filter((row) => inPeriod(row, period) && plain(row.Suivi) !== "indesirable"),
+  waiting: rows.filter((row) => ["", "a traiter"].includes(plain(row.Suivi))),
+}));
 
 export const leads = sheet("Prospects", (rows, period) => {
   const qualified = rows.filter((row) => plain(row.Statut) === "qualifie");

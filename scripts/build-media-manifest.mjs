@@ -26,6 +26,8 @@ const excludedDirectories = new Set([
   "exports",
   // Films montés : gérés par lib/films.mjs, pas par le portfolio.
   "films",
+  // Visuels de la page LinkedIn, appelés par leur adresse directe.
+  "linkedin",
   "generated",
   ".vercel",
 ]);
