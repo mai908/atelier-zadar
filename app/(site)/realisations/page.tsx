@@ -1,20 +1,24 @@
-import type { Metadata } from "next";
 import ProjectCard from "@/components/project-card";
 import { ContactBand, PageIntro } from "@/components/site-frame";
 import { getSiteProjects } from "@/lib/site-content";
+import { JsonLd } from "@/components/structured-data";
+import { pageMetadata } from "@/lib/page-metadata";
+import { itemList, webPage } from "@/lib/structured-data.mjs";
 
-export const metadata: Metadata = {
-  title: "Nos réalisations — Menuiserie & agencement",
-  description:
-    "Découvrez les réalisations de l’Atelier ZADAR : salons, chambres, entrées, espaces de travail, mobilier et rangements sur mesure.",
-  alternates: { canonical: "/realisations" },
-};
+const path = "/realisations";
+const title = "Réalisations : agencement et mobilier sur mesure";
+const description =
+  "Découvrez les réalisations de l’Atelier ZADAR : salons, chambres, entrées, espaces de travail, mobilier et rangements sur mesure.";
+const crumbs: [string, string][] = [[path, "Réalisations"]];
+
+export const metadata = pageMetadata({ path, title, description });
 
 export default function RealisationsPage() {
   const projects = getSiteProjects();
 
   return (
     <>
+      <JsonLd nodes={webPage({ path, name: title, description, crumbs, type: "CollectionPage", mainEntity: itemList(projects.map(({ slug, title }) => [`/realisations/${slug}`, title])) })} />
       <PageIntro
         eyebrow="Le portfolio ZADAR"
         title="Des espaces singuliers, des réalisations sur mesure."

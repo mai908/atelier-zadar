@@ -1,18 +1,23 @@
-import type { Metadata } from "next";
+import Link from "next/link";
 import ContactForm from "@/components/contact-form";
 import MapDisclosure from "@/components/map-disclosure";
 import { PageIntro } from "@/components/site-frame";
+import { JsonLd } from "@/components/structured-data";
+import { pageMetadata } from "@/lib/page-metadata";
+import { webPage } from "@/lib/structured-data.mjs";
 
-export const metadata: Metadata = {
-  title: "À propos & contact — Demander un devis",
-  description:
-    "Présentez votre projet de menuiserie, d’agencement, de rénovation ou de construction à l’Atelier ZADAR. Contact par téléphone, e-mail ou formulaire.",
-  alternates: { canonical: "/contact" },
-};
+const path = "/contact";
+const title = "Demander un devis de menuiserie ou rénovation";
+const description =
+  "Présentez votre projet de menuiserie, d’agencement, de rénovation ou de construction à l’Atelier ZADAR. Contact par téléphone, e-mail ou formulaire.";
+const crumbs: [string, string][] = [[path, "Contact"]];
+
+export const metadata = pageMetadata({ path, title, description });
 
 export default function ContactPage() {
   return (
     <>
+      <JsonLd nodes={webPage({ path, name: title, description, crumbs, type: "ContactPage" })} />
       <PageIntro
         eyebrow="À propos & contact"
         title="Construisons ensemble votre prochain projet."
@@ -31,6 +36,12 @@ export default function ContactPage() {
             Vous avez un projet à Paris ou en Île-de-France ? Indiquez-nous sa
             localisation afin que nous puissions étudier votre demande.
           </p>
+          <p>
+            Pour préparer votre demande, consultez{" "}
+            <Link href="/services">nos services</Link>,{" "}
+            <Link href="/zone-intervention">notre zone d’intervention</Link> et{" "}
+            <Link href="/questions-frequentes">les questions fréquentes</Link>.
+          </p>
         </div>
         <div className="contact-details" data-reveal>
           <div className="contact-detail">
@@ -43,7 +54,7 @@ export default function ContactPage() {
           </div>
           <div className="contact-detail">
             <span className="eyebrow">Adresse publiée</span>
-            <address>24 rue Germain Planque<br />Aulnay-sous-Bois, France</address>
+            <address>24 rue Germain Planque<br />93600 Aulnay-sous-Bois, France</address>
             <MapDisclosure />
           </div>
         </div>

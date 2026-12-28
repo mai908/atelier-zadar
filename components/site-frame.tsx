@@ -157,9 +157,12 @@ export function SiteFooter() {
         </div>
         <div className="footer-column">
           <span className="eyebrow">Explorer</span>
+          <Link href="/services">Nos services</Link>
           <Link href="/realisations">Nos réalisations</Link>
           <Link href="/galerie">Galerie</Link>
           <Link href="/atelier">Notre atelier</Link>
+          <Link href="/zone-intervention">Zone d’intervention</Link>
+          <Link href="/questions-frequentes">Questions fréquentes</Link>
           <Link href="/contact">À propos & contact</Link>
         </div>
         <div className="footer-column">
@@ -167,7 +170,7 @@ export function SiteFooter() {
           <a href="tel:+33611896762">+33 6 11 89 67 62</a>
           <a href="mailto:contact@atelierzadar.fr">contact@atelierzadar.fr</a>
           <span>24 rue Germain Planque</span>
-          <span>Aulnay-sous-Bois, France</span>
+          <span>93600 Aulnay-sous-Bois, France</span>
         </div>
         <div className="footer-cta">
           <span className="eyebrow">Une idée en tête ?</span>

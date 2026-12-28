@@ -1,16 +1,21 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { PageIntro } from "@/components/site-frame";
+import { JsonLd } from "@/components/structured-data";
+import { pageMetadata } from "@/lib/page-metadata";
+import { webPage } from "@/lib/structured-data.mjs";
 
-export const metadata: Metadata = {
-  title: "Politique de confidentialité",
-  description: "Informations sur les données personnelles et le formulaire de contact Atelier ZADAR.",
-  alternates: { canonical: "/confidentialite" },
-};
+const path = "/confidentialite";
+const title = "Politique de confidentialité";
+const description =
+  "Informations sur les données personnelles et le formulaire de contact Atelier ZADAR.";
+const crumbs: [string, string][] = [[path, "Confidentialité"]];
+
+export const metadata = pageMetadata({ path, title, description });
 
 export default function ConfidentialitePage() {
   return (
     <>
+      <JsonLd nodes={webPage({ path, name: title, description, crumbs })} />
       <PageIntro
         eyebrow="Données personnelles"
         title="Politique de confidentialité."

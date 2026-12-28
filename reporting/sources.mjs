@@ -40,7 +40,7 @@ export async function siteHealth({ fetcher }) {
     medianMs: times.length ? times[Math.floor(times.length / 2)] : null,
     studioClosed: closed.every(Boolean),
     legalIncomplete: pages.some(
-      ({ url, html }) => url.endsWith("/mentions-legales") && html.includes("Informations à compléter"),
+      ({ url, html }) => url.endsWith("/mentions-legales") && /Informations à compléter|Mentions en cours de mise à jour/.test(html),
     ),
   });
 }

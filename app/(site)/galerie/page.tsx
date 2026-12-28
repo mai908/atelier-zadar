@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { PageIntro } from "@/components/site-frame";
 import PhotoGallery from "@/components/photo-gallery";
 import ProjectVideo from "@/components/project-video";
@@ -11,13 +10,17 @@ import {
   mediaUrl,
 } from "@/lib/site-content";
 import { toGalleryItems } from "@/lib/gallery-items";
+import { JsonLd } from "@/components/structured-data";
+import { pageMetadata } from "@/lib/page-metadata";
+import { filmNodes, webPage } from "@/lib/structured-data.mjs";
 
-export const metadata: Metadata = {
-  title: "Galerie — Menuiserie, mobilier & agencement",
-  description:
-    "Explorez les photographies de l’Atelier ZADAR, projet par projet : agencements, mobilier sur mesure, chambres, entrées et travail en atelier.",
-  alternates: { canonical: "/galerie" },
-};
+const path = "/galerie";
+const title = "Galerie photo : menuiserie et mobilier sur mesure";
+const description =
+  "Explorez les photographies de l’Atelier ZADAR, projet par projet : agencements, mobilier sur mesure, chambres, entrées et travail en atelier.";
+const crumbs: [string, string][] = [[path, "Galerie"]];
+
+export const metadata = pageMetadata({ path, title, description });
 
 export default function GaleriePage() {
   const projects = getSiteProjects();
@@ -31,25 +34,7 @@ export default function GaleriePage() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@graph": films.map((film) => ({
-              "@type": "VideoObject",
-              name: `${film.title} — Atelier ZADAR`,
-              description: film.description,
-              thumbnailUrl: `https://www.atelierzadar.fr${film.poster}`,
-              contentUrl: `https://www.atelierzadar.fr${film.src}`,
-              uploadDate: "2026-12-27",
-              duration: `PT${film.seconds}S`,
-              inLanguage: "fr",
-              transcript: film.transcript,
-            })),
-          }).replace(/</g, "\\u003c"),
-        }}
-      />
+      <JsonLd nodes={[...webPage({ path, name: title, description, crumbs, type: "CollectionPage" }), ...filmNodes()]} />
       <PageIntro
         eyebrow="Le regard ZADAR"
         title="Le détail fait la différence."

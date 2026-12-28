@@ -4481,3 +4481,250 @@
   color: #f5f2ed;
   background: rgba(41, 38, 36, 0.78);
 }
+
+/* Services, zone d'intervention et questions : mêmes matières que le reste du site */
+.service-row h2,
+.service-copy h2,
+.faq-section h2 {
+  font-family: var(--font-heading), Georgia, serif;
+  font-weight: 500;
+}
+
+.breadcrumbs {
+  padding: 26px clamp(24px, 9vw, 142px) 0;
+  background: var(--site-paper);
+  color: var(--site-muted);
+  font-size: 12px;
+}
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumbs li + li::before {
+  margin-right: 10px;
+  color: var(--site-copper);
+  content: "/";
+}
+
+.breadcrumbs a:hover,
+.row-link:hover {
+  color: var(--site-copper);
+}
+
+.breadcrumbs + .page-intro {
+  padding-top: clamp(38px, 5vw, 72px);
+}
+
+.breadcrumbs + .page-intro p {
+  max-width: 780px;
+  font-size: 16px;
+}
+
+.service-row {
+  position: relative;
+}
+
+.row-link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.service-row h2 {
+  margin: 0;
+  font-size: clamp(27px, 2.3vw, 35px);
+  line-height: 1.15;
+}
+
+.service-detail {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: clamp(40px, 7vw, 110px);
+  background: var(--site-paper-light);
+}
+
+.service-detail + .portfolio-list {
+  padding-top: 0;
+}
+
+.service-photos {
+  display: grid;
+  align-content: start;
+  gap: 32px;
+}
+
+.service-photos figure {
+  margin: 0;
+}
+
+.service-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 640px;
+  object-fit: cover;
+}
+
+.service-photos figcaption {
+  padding-top: 10px;
+  color: var(--site-muted);
+  font-size: 12px;
+}
+
+.service-copy > section + section {
+  margin-top: 46px;
+}
+
+.service-copy h2 {
+  margin: 0 0 16px;
+  font-size: clamp(29px, 2.9vw, 42px);
+  line-height: 1.1;
+}
+
+.service-copy p,
+.service-copy address {
+  max-width: 660px;
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-style: normal;
+  line-height: 1.85;
+}
+
+.service-copy ul,
+.service-copy ol {
+  max-width: 660px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: etape;
+}
+
+.service-copy li {
+  padding: 12px 0;
+  border-top: 1px solid var(--site-line);
+  font-size: 15px;
+}
+
+.service-copy ol li {
+  counter-increment: etape;
+}
+
+.service-copy ol li::before {
+  margin-right: 14px;
+  color: var(--site-espresso);
+  font-family: var(--font-heading), Georgia, serif;
+  content: counter(etape, decimal-leading-zero);
+}
+
+.service-copy ul + p {
+  margin-top: 20px;
+}
+
+.service-copy li a,
+.service-copy p a,
+.contact-overview-copy p a,
+.project-facts a {
+  border-bottom: 1px solid var(--site-copper);
+}
+
+.service-copy > .text-link {
+  margin-top: 36px;
+}
+
+.faq-section {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: clamp(32px, 7vw, 110px);
+  background: var(--site-paper);
+}
+
+.faq-section h2 {
+  margin: 16px 0 0;
+  font-size: clamp(36px, 4.2vw, 60px);
+  line-height: 1.05;
+}
+
+.faq-list article {
+  padding: 24px 0;
+  border-top: 1px solid var(--site-line);
+}
+
+.faq-list h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.faq-list p {
+  max-width: 680px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.related-services {
+  padding-block: 48px;
+  background: var(--site-paper-light);
+}
+
+.related-services ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 30px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.related-services a {
+  border-bottom: 1px solid var(--site-copper);
+  font-size: 14px;
+}
+
+.project-facts {
+  max-width: 640px;
+  margin: 34px 0 0;
+}
+
+.project-facts > div {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 18px;
+  padding: 12px 0;
+  border-top: 1px solid var(--site-line);
+  font-size: 13px;
+}
+
+.project-facts dt {
+  color: var(--site-espresso);
+}
+
+.project-facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+}
+
+@media (max-width: 820px) {
+  .service-detail,
+  .faq-section {
+    grid-template-columns: 1fr;
+  }
+
+  .breadcrumbs {
+    padding-inline: 22px;
+  }
+
+  .project-facts > div {
+    grid-template-columns: 110px 1fr;
+  }
+}

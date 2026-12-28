@@ -1,15 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { portfolioProjects } from "@/lib/portfolio.mjs";
+import { servicePath, services } from "@/lib/services.mjs";
 import { denyStudioAccess } from "@/lib/studio-auth.mjs";
 
-const projectPaths = new Set(portfolioProjects.map(({ slug }) => `/realisations/${slug}`));
+const knownPaths = new Set([
+  ...portfolioProjects.map(({ slug }) => `/realisations/${slug}`),
+  ...services.map(({ slug }) => servicePath(slug)),
+]);
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Une réalisation inconnue reçoit une vraie 404 avant le début du rendu.
-  if (pathname.startsWith("/realisations/")) {
-    return projectPaths.has(pathname)
+  // Une réalisation ou un service inconnu reçoit une vraie 404 avant le début du rendu.
+  if (pathname.startsWith("/realisations/") || pathname.startsWith("/services/")) {
+    return knownPaths.has(pathname)
       ? NextResponse.next()
       : NextResponse.rewrite(new URL("/page-introuvable", request.url));
   }
@@ -21,6 +25,7 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/realisations/:slug",
+    "/services/:slug",
     "/studio/:path*",
     "/api/projects/:path*",
     "/api/media/:path*",

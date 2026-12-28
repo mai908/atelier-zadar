@@ -1,29 +1,33 @@
 import type { MetadataRoute } from "next";
-import { siteProjectSlugs } from "@/lib/site-content";
+import { contentUpdated, pages } from "@/lib/business.mjs";
+import { films } from "@/lib/films.mjs";
+import { servicePath, services } from "@/lib/services.mjs";
+import { getAtelierMedia, getSiteProjects, mediaUrl, type SiteImage } from "@/lib/site-content";
+import { absolute } from "@/lib/structured-data.mjs";
 
-const siteUrl = "https://www.atelierzadar.fr";
+const urls = (images: SiteImage[]) => images.map((image) => absolute(mediaUrl(image.path)));
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = [
-    "",
-    "/realisations",
-    "/galerie",
-    "/atelier",
-    "/contact",
-    "/mentions-legales",
-    "/confidentialite",
-  ];
-
   return [
-    ...pages.map((path) => ({
-      url: `${siteUrl}${path}`,
-      changeFrequency: path === "" ? "weekly" as const : "monthly" as const,
-      priority: path === "" ? 1 : 0.6,
+    ...pages.map(({ path, updated }) => ({
+      url: absolute(path),
+      lastModified: updated,
+      ...(path === "/atelier" && { images: urls(getAtelierMedia().photos) }),
+      ...(path === "/galerie" && {
+        videos: films.map((film) => ({
+          title: film.title,
+          description: film.description,
+          thumbnail_loc: absolute(film.poster),
+          content_loc: absolute(film.src),
+          duration: film.seconds,
+        })),
+      }),
     })),
-    ...siteProjectSlugs.map((slug) => ({
-      url: `${siteUrl}/realisations/${slug}`,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
+    ...services.map(({ slug }) => ({ url: absolute(servicePath(slug)), lastModified: contentUpdated })),
+    ...getSiteProjects().map((project) => ({
+      url: absolute(`/realisations/${project.slug}`),
+      lastModified: contentUpdated,
+      images: urls(project.images),
     })),
   ];
 }

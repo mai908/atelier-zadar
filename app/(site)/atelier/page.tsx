@@ -1,17 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Metadata } from "next";
 import PhotoGallery from "@/components/photo-gallery";
 import { ContactBand } from "@/components/site-frame";
 import { toGalleryItems } from "@/lib/gallery-items";
 import { getAtelierMedia, mediaUrl } from "@/lib/site-content";
+import { JsonLd } from "@/components/structured-data";
+import { servicePath, services } from "@/lib/services.mjs";
+import { pageMetadata } from "@/lib/page-metadata";
+import { webPage } from "@/lib/structured-data.mjs";
 
-export const metadata: Metadata = {
-  title: "Notre atelier & savoir-faire",
-  description:
-    "Découvrez le travail du bois à l’Atelier ZADAR : préparation, ajustage, assemblage et mise en place d’agencements sur mesure.",
-  alternates: { canonical: "/atelier" },
-};
+const path = "/atelier";
+const title = "Atelier de menuiserie à Aulnay-sous-Bois (93)";
+const description =
+  "Découvrez le travail du bois à l’Atelier ZADAR : préparation, ajustage, assemblage et mise en place d’agencements sur mesure.";
+const crumbs: [string, string][] = [[path, "Notre atelier"]];
+
+export const metadata = pageMetadata({ path, title, description });
 
 export default function AtelierPage() {
   const { photos, groups: allGroups } = getAtelierMedia();
@@ -26,6 +30,7 @@ export default function AtelierPage() {
 
   return (
     <>
+      <JsonLd nodes={webPage({ path, name: title, description, crumbs })} />
       <section className="atelier-hero">
         <div className="atelier-hero-copy">
           <span className="eyebrow">Notre atelier & savoir-faire</span>
@@ -75,6 +80,38 @@ export default function AtelierPage() {
             <h3>Installer</h3>
             <p>L’agencement rejoint le lieu et s’intègre à ses contraintes réelles.</p>
           </article>
+        </div>
+      </section>
+
+      <section className="service-detail section-pad" aria-labelledby="equipement-titre">
+        <div className="service-copy">
+          <section>
+            <h2 id="equipement-titre">Ce que réunit notre atelier</h2>
+            <p>
+              L’atelier de menuiserie d’Atelier ZADAR se trouve à
+              Aulnay-sous-Bois, en Seine-Saint-Denis. La découpe, l’assemblage
+              et la finition des ouvrages y sont faits sous un même toit.
+            </p>
+          </section>
+          <section>
+            <h2>À voir sur les photographies</h2>
+            <ul>
+              <li>Scie à panneaux verticale, pour le débit des grands formats</li>
+              <li>Machine à commande numérique</li>
+              <li>Établis d’assemblage, de collage et de serrage</li>
+              <li>Cabine de finition, pour les teintes et les vernis</li>
+            </ul>
+          </section>
+        </div>
+        <div className="service-copy">
+          <section>
+            <h2>Ce que nous y fabriquons</h2>
+            <ul>
+              {services.map(({ slug, name, short }) => (
+                <li key={slug}><Link href={servicePath(slug)}>{name}</Link> : {short}</li>
+              ))}
+            </ul>
+          </section>
         </div>
       </section>
 

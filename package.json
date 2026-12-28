@@ -12,6 +12,8 @@
     "start": "next start",
     "lint": "eslint",
     "rapport": "node --env-file-if-exists=.env.local reporting/rapport-local.mjs",
+    "geo:mesure": "node scripts/geo-mesure.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
     "essai:classeur": "node scripts/essai-classeur.mjs",
     "essai:contact": "node --env-file=.env.local scripts/essai-envoi-contact.mjs",
     "test": "node --test scripts/*.test.mjs"

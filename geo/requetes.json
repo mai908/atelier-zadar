@@ -1,0 +1,13 @@
+{
+  "requetes": [
+    { "id": "marque-1", "type": "marque", "texte": "Atelier ZADAR menuiserie Aulnay-sous-Bois" },
+    { "id": "marque-2", "type": "marque", "texte": "atelierzadar.fr" },
+    { "id": "local-1", "type": "local", "texte": "menuisier agencement sur mesure Aulnay-sous-Bois Seine-Saint-Denis atelier" },
+    { "id": "service-1", "type": "service", "texte": "bibliothèque sur mesure Paris menuisier prix délai questions fréquentes" },
+    { "id": "service-2", "type": "service", "texte": "entreprise rénovation intérieure avec atelier de menuiserie intégré Paris Île-de-France" },
+    { "id": "conseil-1", "type": "conseil", "texte": "quel menuisier choisir pour un meuble TV ou un bar sur mesure en Île-de-France" }
+  ],
+  "releves": [
+    { "date": "2026-12-28", "moteur": "Recherche web de Claude", "presentes": [], "testees": ["marque-1", "marque-2", "local-1", "service-1", "service-2", "conseil-1"], "note": "Avant la mise en ligne des pages de services." }
+  ]
+}

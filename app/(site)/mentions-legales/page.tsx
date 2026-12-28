@@ -1,41 +1,48 @@
-import type { Metadata } from "next";
 import { PageIntro } from "@/components/site-frame";
+import { JsonLd } from "@/components/structured-data";
+import { pageMetadata } from "@/lib/page-metadata";
+import { webPage } from "@/lib/structured-data.mjs";
 
-export const metadata: Metadata = {
-  title: "Mentions légales",
-  description: "Informations légales du site Atelier ZADAR.",
-  alternates: { canonical: "/mentions-legales" },
-};
+const path = "/mentions-legales";
+const title = "Mentions légales";
+const description =
+  "Informations légales du site Atelier ZADAR.";
+const crumbs: [string, string][] = [[path, "Mentions légales"]];
+
+export const metadata = pageMetadata({ path, title, description });
 
 export default function MentionsLegalesPage() {
   return (
     <>
+      <JsonLd nodes={webPage({ path, name: title, description, crumbs })} />
       <PageIntro
         eyebrow="Informations du site"
         title="Mentions légales."
-        description="Les informations ci-dessous reprennent les coordonnées publiques de l’Atelier ZADAR. Les mentions manquantes sont signalées et restent à confirmer avant publication."
+        description="Éditeur, hébergement, propriété intellectuelle et crédits du site atelierzadar.fr."
       />
       <article className="legal-content section-pad">
         <section>
           <h2>Éditeur du site</h2>
           <p><strong>Nom commercial publié :</strong> Atelier ZADAR</p>
           <p><strong>Activités présentées :</strong> Menuiserie, rénovation, construction</p>
-          <p><strong>Adresse publiée :</strong> 24 rue Germain Planque, Aulnay-sous-Bois, France</p>
+          <p><strong>Adresse publiée :</strong> 24 rue Germain Planque, 93600 Aulnay-sous-Bois, France</p>
           <p><strong>Téléphone :</strong> <a href="tel:+33611896762">+33 6 11 89 67 62</a></p>
           <p><strong>E-mail :</strong> <a href="mailto:contact@atelierzadar.fr">contact@atelierzadar.fr</a></p>
         </section>
         <section className="legal-review-note">
-          <h2>Informations à compléter avant mise en ligne</h2>
+          <h2>Mentions en cours de mise à jour</h2>
           <p>
-            La source officielle consultée ne permet pas de vérifier la
-            dénomination sociale, la forme juridique, le numéro SIREN/SIRET,
-            l’identité du directeur de la publication ni le prestataire
-            d’hébergement. Ces mentions doivent être confirmées par l’éditeur.
+            La dénomination sociale, la forme juridique, le numéro SIREN et le
+            nom du directeur de la publication seront ajoutés ici dès leur
+            confirmation par l’éditeur. Ils peuvent être demandés à
+            contact@atelierzadar.fr.
           </p>
+        </section>
+        <section>
+          <h2>Hébergement</h2>
           <p>
-            Une seconde adresse de bureau est indiquée sur le site de référence,
-            mais le code postal publié est incomplet ; elle n’est donc pas
-            reprise ici.
+            Vercel Inc., États-Unis (
+            <a href="https://vercel.com/">vercel.com</a>)
           </p>
         </section>
         <section>

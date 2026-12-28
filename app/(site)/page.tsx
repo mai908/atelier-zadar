@@ -1,37 +1,42 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Metadata } from "next";
 import ProjectCarousel from "@/components/project-carousel";
 import FilmPlayer from "@/components/film-player";
+import { JsonLd } from "@/components/structured-data";
 import { films } from "@/lib/films.mjs";
+import { pageMetadata } from "@/lib/page-metadata";
+import { webPage } from "@/lib/structured-data.mjs";
 import { getAtelierMedia, getSiteProjects, mediaUrl, type SiteImage } from "@/lib/site-content";
 
-export const metadata: Metadata = {
-  title: "Rénovation complète & aménagement intérieur sur mesure",
-  description:
-    "Atelier ZADAR, entreprise générale de rénovation et d’aménagement intérieur avec son propre atelier de menuiserie et de fabrication bois à Aulnay-sous-Bois.",
-  alternates: { canonical: "/" },
-};
+const title = "Menuiserie sur mesure & rénovation, Paris et IDF";
+const description =
+  "Atelier ZADAR, entreprise générale de rénovation et d’aménagement intérieur avec son propre atelier de menuiserie et de fabrication bois à Aulnay-sous-Bois.";
+
+export const metadata = pageMetadata({ path: "/", title, description });
 
 const services = [
   {
     number: "01",
     title: "Rénovation intérieure",
+    href: "/services/renovation-interieure",
     text: "De l’étude du lieu aux finitions, nous coordonnons les interventions nécessaires pour transformer votre intérieur avec cohérence, en tenant compte de ses usages et de ses contraintes.",
   },
   {
     number: "02",
     title: "Construction & aménagement",
+    href: "/services",
     text: "Chaque projet résidentiel ou professionnel est préparé à l’échelle du lieu. Les savoir-faire réunis et la coordination du chantier assurent une continuité entre les étapes.",
   },
   {
     number: "03",
     title: "Agencement intérieur",
+    href: "/services/agencement-interieur",
     text: "Rangements intégrés, espaces de travail et aménagements professionnels sont dessinés pour répondre aux besoins quotidiens et s’inscrire naturellement dans leur environnement.",
   },
   {
     number: "04",
     title: "Menuiserie & finitions",
+    href: "/services/menuiserie-sur-mesure",
     text: "Notre atelier bois donne forme aux menuiseries, au mobilier et aux détails sur mesure. Chaque pièce est préparée et ajustée selon les proportions du lieu et le projet.",
   },
 ];
@@ -62,33 +67,7 @@ export default function HomePage() {
 
   return (
     <div className="home-page">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "HomeAndConstructionBusiness",
-            name: "Atelier ZADAR",
-            url: "https://www.atelierzadar.fr",
-            ...(hero && { image: `https://www.atelierzadar.fr${hero}` }),
-            telephone: "+33611896762",
-            email: "contact@atelierzadar.fr",
-            address: {
-              "@type": "PostalAddress",
-              streetAddress: "24 rue Germain Planque",
-              addressLocality: "Aulnay-sous-Bois",
-              addressCountry: "FR",
-            },
-            knowsAbout: [
-              "Rénovation complète",
-              "Construction et aménagement",
-              "Agencement intérieur",
-              "Atelier de menuiserie intégré",
-              "Fabrication bois sur mesure",
-            ],
-          }).replace(/</g, "\\u003c"),
-        }}
-      />
+      <JsonLd nodes={webPage({ path: "/", name: title, description })} />
 
       <section className="home-hero">
         {hero && (
@@ -211,12 +190,15 @@ export default function HomePage() {
           {services.map((service) => (
             <article className="service-row" key={service.number} data-reveal>
               <span className="service-number">{service.number}</span>
-              <h3>{service.title}</h3>
+              <h3><Link className="row-link" href={service.href}>{service.title}</Link></h3>
               <p>{service.text}</p>
               <span className="service-arrow" aria-hidden="true">↗</span>
             </article>
           ))}
         </div>
+        <Link className="text-link films-more" href="/services">
+          Voir tous nos services <span aria-hidden="true">↗</span>
+        </Link>
       </section>
 
       <section className="atelier-feature section-pad" aria-labelledby="atelier-signature-title">

@@ -24,6 +24,12 @@ export const metadata: Metadata = {
   },
   description:
     "Menuiserie sur mesure, agencement intérieur, rénovation et construction. Atelier ZADAR façonne des espaces singuliers à Paris et en Île-de-France.",
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
+  // Codes publics de propriété du site, à renseigner dans Vercel (Search Console et Bing Webmaster Tools).
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+    ...(process.env.BING_SITE_VERIFICATION && { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } }),
+  },
   openGraph: {
     type: "website",
     locale: "fr_FR",

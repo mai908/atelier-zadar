@@ -25,7 +25,13 @@ const nextConfig: NextConfig = {
     // Adresses devinées par les visiteurs, les anciens liens et les navigateurs.
     const guesses = Object.entries({
       "/": ["accueil", "home", "index.html", "index.php"],
-      "/#services-title": ["services", "nos-services"],
+      "/services": ["nos-services", "prestations", "savoir-faire"],
+      "/services/menuiserie-sur-mesure": ["menuiserie", "menuiserie-sur-mesure"],
+      "/services/mobilier-sur-mesure": ["mobilier", "mobilier-sur-mesure"],
+      "/services/renovation-interieure": ["renovation", "renovation-interieure"],
+      "/services/agencement-interieur": ["agencement", "agencement-interieur"],
+      "/questions-frequentes": ["faq"],
+      "/zone-intervention": ["zones-intervention", "zone-d-intervention"],
       "/realisations": ["projets", "nos-realisations", "portfolio"],
       "/galerie": ["photos"],
       "/contact": ["a-propos", "devis", "demande-de-devis"],

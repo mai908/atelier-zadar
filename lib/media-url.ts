@@ -1,3 +1,1 @@
-export function mediaUrl(assetPath: string): string {
-  return `/${assetPath.split("/").map(encodeURIComponent).join("/")}`;
-}
+export { mediaUrl } from "./media-path.mjs";

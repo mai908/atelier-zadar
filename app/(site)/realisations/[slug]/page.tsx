@@ -6,12 +6,17 @@ import BeforeAfter from "@/components/before-after";
 import PhotoGallery, { type GalleryItem } from "@/components/photo-gallery";
 import ProjectVideo from "@/components/project-video";
 import { ContactBand } from "@/components/site-frame";
+import { JsonLd } from "@/components/structured-data";
+import { pageMetadata } from "@/lib/page-metadata";
+import { projectSeo } from "@/lib/project-seo.mjs";
+import { getService, servicePath } from "@/lib/services.mjs";
 import {
   getSiteProject,
   getSiteProjects,
   mediaUrl,
   siteProjectSlugs,
 } from "@/lib/site-content";
+import { projectNodes, webPage } from "@/lib/structured-data.mjs";
 
 export function generateStaticParams() {
   return siteProjectSlugs.map((slug) => ({ slug }));
@@ -26,23 +31,18 @@ export async function generateMetadata({
   const project = getSiteProject(slug);
   if (!project) return { title: "Réalisation" };
 
-  return {
-    title: `${project.title} — ${project.eyebrow}`,
-    description: project.shortDescription,
-    alternates: { canonical: `/realisations/${project.slug}` },
-    openGraph: {
-      title: `${project.title} | Atelier ZADAR`,
-      description: project.shortDescription,
-      images: [
-        {
-          url: mediaUrl(project.cover.path),
-          width: project.cover.width,
-          height: project.cover.height,
-          alt: `${project.title} — vue de l’agencement`,
-        },
-      ],
+  const { title, description } = projectSeo[slug];
+  return pageMetadata({
+    path: `/realisations/${slug}`,
+    title,
+    description,
+    image: {
+      url: mediaUrl(project.cover.path),
+      width: project.cover.width,
+      height: project.cover.height,
+      alt: project.cover.alt,
     },
-  };
+  });
 }
 
 export default async function RealisationDetailPage({
@@ -54,6 +54,8 @@ export default async function RealisationDetailPage({
   const project = getSiteProject(slug);
   if (!project) notFound();
 
+  const seo = projectSeo[slug];
+  const path = `/realisations/${slug}`;
   const photos: GalleryItem[] = project.images.map((asset) => ({
     id: asset.id,
     src: mediaUrl(asset.path),
@@ -70,6 +72,16 @@ export default async function RealisationDetailPage({
 
   return (
     <article className="project-detail">
+      <JsonLd
+        nodes={[
+          ...webPage({
+            path, name: seo.title, description: seo.description,
+            crumbs: [["/realisations", "Réalisations"], [path, project.title]],
+            mainEntity: { "@id": projectNodes(project, seo)[0]["@id"] },
+          }),
+          ...projectNodes(project, seo),
+        ]}
+      />
       <section className="project-hero">
         <Image
           src={mediaUrl(project.cover.path)}
@@ -104,6 +116,19 @@ export default async function RealisationDetailPage({
               <li key={highlight}>{highlight}</li>
             ))}
           </ul>
+          <dl className="project-facts">
+            <div><dt>Espace</dt><dd>{seo.space}</dd></div>
+            <div><dt>Ouvrages</dt><dd>{seo.works}</dd></div>
+            <div><dt>Matières visibles</dt><dd>{seo.materials}</dd></div>
+            <div>
+              <dt>Savoir-faire</dt>
+              <dd>
+                {seo.services.map((service) => (
+                  <Link key={service} href={servicePath(service)}>{getService(service)?.name}</Link>
+                ))}
+              </dd>
+            </div>
+          </dl>
           <p className="project-image-count">
             {project.images.length} photographies{project.video ? " · 1 vidéo" : ""}
           </p>
