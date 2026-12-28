@@ -66,6 +66,11 @@ test("the business is one entity, reachable by its identifier", () => {
   assert.ok(!jsonLd([{ name: "</script>" }]).includes("</script>"));
 });
 
+test("services offered are named on every page", () => {
+  const [entity] = siteGraph();
+  assert.deepEqual(entity.makesOffer.map(({ itemOffered }) => itemOffered.name), services.map(({ name }) => name));
+});
+
 test("content dates are real past dates", () => {
   for (const { path, updated } of pages) assert.ok(updated <= new Date().toISOString().slice(0, 10) && !Number.isNaN(Date.parse(updated)), path);
 });
