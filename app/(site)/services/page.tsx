@@ -8,7 +8,7 @@ import { itemList, webPage } from "@/lib/structured-data.mjs";
 const path = "/services";
 const title = "Menuiserie, mobilier et rénovation sur mesure";
 const description =
-  "Six savoir-faire réunis dans un même atelier : menuiserie, mobilier, rangements, agencement et rénovation intérieure, à Paris et en Île-de-France.";
+  "Huit savoir-faire réunis dans un même atelier : menuiserie, mobilier, rangements, agencement et rénovation intérieure, à Paris et en Île-de-France.";
 const crumbs: [string, string][] = [[path, "Services"]];
 
 export const metadata = pageMetadata({ path, title, description });

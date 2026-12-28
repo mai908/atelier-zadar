@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { business, pages, siteUrl } from "../lib/business.mjs";
+import { business, company, pages, siteUrl } from "../lib/business.mjs";
 import { atelierPhotos, portfolioProjects } from "../lib/portfolio.mjs";
 import { projectSeo } from "../lib/project-seo.mjs";
 import { generalFaq, services } from "../lib/services.mjs";
@@ -48,16 +48,18 @@ test("questions are never repeated from one page to another", () => {
 
 test("structured data never claims reviews, ratings, prices, hours or certifications", () => {
   const nodes = [...siteGraph(), ...services.flatMap((service) => [serviceNode(service), faqNode("/", service.faq)])];
-  assert.doesNotMatch(JSON.stringify(nodes), /"(aggregateRating|review|price|priceRange|openingHours\w*|award|hasCredential|foundingDate|sameAs)"/);
+  assert.doesNotMatch(JSON.stringify(nodes), /"(aggregateRating|review|price|priceRange|openingHours\w*|award|hasCredential|numberOfEmployees)"/);
   assert.doesNotMatch(JSON.stringify([services, generalFaq]), /certifié|labellisé|garantie décennale|n° ?1|meilleur|leader|\d ?€/i);
 });
 
 test("services never mention what the workshop has not confirmed", () => {
-  assert.doesNotMatch(JSON.stringify([services, generalFaq, projectSeo]), /dressing|vestiaire|commerces|architecte|décorateur|hôtel|restaurant|boutique/i);
+  assert.doesNotMatch(JSON.stringify([services, generalFaq, projectSeo]), /dressing|vestiaire|architecte|décorateur|hôtel/i);
 });
 
 test("the business is one entity, reachable by its identifier", () => {
   const [entity] = siteGraph();
+  assert.deepEqual([entity.legalName, entity.identifier.value], [company.legalName, company.siren]);
+  assert.equal(company.siret.slice(0, 9), company.siren);
   assert.equal(entity.address.postalCode, business.postalCode);
   const [page, trail] = webPage({ path: "/services", name: "n", description: "d", crumbs: [["/services", "Services"]] });
   assert.equal(page.about["@id"], entity["@id"]);

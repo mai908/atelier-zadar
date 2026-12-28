@@ -20,6 +20,16 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  // Les copies techniques *.vercel.app ne doivent pas concurrencer le domaine officiel dans les moteurs.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "(?<copie>.+)\\.vercel\\.app" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+    ];
+  },
   // Anciennes pages projet, remplacées par le nouveau portfolio.
   async redirects() {
     // Adresses devinées par les visiteurs, les anciens liens et les navigateurs.
@@ -52,7 +62,16 @@ const nextConfig: NextConfig = {
       destination: "/realisations",
       permanent: true,
     }));
-    return [...guesses, ...formerProjects];
+    // Ancien site (jusqu'en 2026) : adresses encore présentes dans les moteurs de recherche.
+    const formerPages = Object.entries({
+      "/les-clients": "/services/agencement-professionnel",
+      "/notre-projets/:projet(cantine-corner.*)": "/services/agencement-professionnel",
+      "/notre-projets": "/realisations",
+      "/notre-projets/:projet*": "/realisations",
+      "/about-1": "/atelier",
+      "/%D8%AD%D9%88%D9%84": "/atelier",
+    }).map(([source, destination]) => ({ source, destination, permanent: true }));
+    return [...guesses, ...formerProjects, ...formerPages];
   },
   turbopack: {
     rules: {
