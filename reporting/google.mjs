@@ -29,7 +29,7 @@ export async function googleToken(env, fetcher, now, scope = scopes) {
     }),
     signal: AbortSignal.timeout(15_000),
   });
-  if (!response.ok) throw new Error(`connexion Google refusée (${response.status})`);
+  if (!response.ok) throw Object.assign(new Error(`connexion Google refusée (${response.status})`), { code: `GOOGLE_CONNEXION_${response.status}` });
   return (await response.json()).access_token;
 }
 
@@ -40,6 +40,6 @@ export async function googleJson(url, token, fetcher, body) {
     ...(body ? { body: JSON.stringify(body) } : {}),
     signal: AbortSignal.timeout(20_000),
   });
-  if (!response.ok) throw new Error(`Google a répondu ${response.status}`);
+  if (!response.ok) throw Object.assign(new Error(`Google a répondu ${response.status}`), { code: `GOOGLE_${response.status}` });
   return response.json();
 }

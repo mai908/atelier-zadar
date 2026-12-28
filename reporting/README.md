@@ -27,7 +27,7 @@ Compte de service : `ZADAR_GOOGLE_CLIENT_EMAIL` et `ZADAR_GOOGLE_PRIVATE_KEY`, e
 
 ### Onglets du classeur (première ligne = titres exacts)
 
-- `Demandes site` : rempli par le formulaire. Référence, Date, Nom, Téléphone, E-mail, Localisation, Travaux, Budget, Description, Envoi, Accord le, Suivi. Suivi : `À traiter`, `Traitée` ou `Indésirable`. Le rapport ne reprend ni nom ni coordonnées.
+- `Demandes site` : rempli par le formulaire. Référence, Date, Nom, Téléphone, E-mail, Localisation, Travaux, Budget, Description, Envoi, Accord le, Suivi, À rappeler le, Fiche prospect, Doublon de. Suivi : `À traiter`, `Traitée`, `Indésirable`, `Essai` ou `Doublon`. Le rapport ne reprend ni nom ni coordonnées, et ignore `Indésirable`, `Essai` et `Doublon`.
 - `Prospects` : Date, Entreprise, Contact, Source, Statut, Prochaine action, Échéance. Statut `Qualifié` pour entrer dans le rapport.
 - `Prospection` : Date, Entreprise, Canal, Type, Traité. Type : `Envoi`, `Relance` ou `Réponse`. Traité : `Oui` une fois la réponse donnée.
 - `Devis` : Date, Client, Projet, Montant HT, Étape, Prochaine action, Échéance. Les étapes `Gagné` et `Perdu` ferment le dossier.
@@ -38,9 +38,10 @@ Dates au format 27/12/2026.
 
 ## Formulaire de contact
 
-Le site envoie chaque demande à contact@atelierzadar.fr par la boîte existante (`ZADAR_SMTP_*` ci-dessous), puis l'inscrit dans l'onglet `Demandes site` si le classeur est connecté. Le visiteur voit la confirmation seulement si le serveur de messagerie a accepté le message.
+Le site envoie chaque demande à contact@atelierzadar.fr par la boîte existante (`ZADAR_SMTP_*` ci-dessous), puis l'inscrit dans l'onglet `Demandes site` si le classeur est connecté. Un nouveau client reçoit une fiche `Prospects` ; un client connu (même e-mail ou même téléphone) garde la sienne. Une demande identique sous 30 jours est marquée `Doublon`. Un nom commençant par TEST ou ESSAI, ou une adresse @atelierzadar.fr, est marqué `Essai`, sans prospect. Le visiteur voit la confirmation seulement si le serveur de messagerie a accepté le message.
 
     npm run essai:contact   # envoie une vraie demande d'essai et vérifie son arrivée
+    npm run essai:classeur -- <clé.json> <lien>   # essaie le vrai classeur, puis efface ses lignes fictives
 
 Changer le mot de passe de la boîte impose de le mettre à jour dans Vercel, puis de redéployer.
 

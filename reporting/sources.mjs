@@ -140,7 +140,7 @@ const plain = (value) =>
   String(value ?? "").trim().normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/[’']/g, " ").toLowerCase();
 
 export const sheetColumns = {
-  "Demandes site": ["Référence", "Date", "Localisation", "Travaux", "Budget", "Envoi", "Suivi"],
+  "Demandes site": ["Référence", "Date", "Localisation", "Travaux", "Budget", "Envoi", "Suivi", "À rappeler le"],
   Prospects: ["Date", "Entreprise", "Contact", "Source", "Statut", "Prochaine action", "Échéance"],
   Prospection: ["Date", "Entreprise", "Canal", "Type", "Traité"],
   Devis: ["Date", "Client", "Projet", "Montant HT", "Étape", "Prochaine action", "Échéance"],
@@ -171,7 +171,7 @@ export function amount(value) {
 const sheet = (tab, summarize) =>
   withGoogle("ZADAR_SHEET_ID", "Classeur commercial", async (context, token) => {
     const { env, fetcher } = context;
-    const range = encodeURIComponent(`'${tab.replaceAll("'", "''")}'!A1:Z5000`);
+    const range = encodeURIComponent(`'${tab.replaceAll("'", "''")}'!A:Z`);
     const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(env.ZADAR_SHEET_ID)}/values/${range}`;
     const rows = sheetRows(tab, (await googleJson(url, token, fetcher)).values);
     const undated = rows.filter((row) => !parseDay(row.Date)).length;
@@ -190,9 +190,11 @@ const due = (row, today) => {
   return day !== null && day <= today;
 };
 
-/** Demandes du formulaire : ni nom ni coordonnées dans le rapport, la référence suffit à les retrouver. */
+const notCommercial = new Set(["indesirable", "essai", "doublon"]);
+
+/** Demandes du formulaire, sans les essais ni les doublons : ni nom ni coordonnées dans le rapport, la référence suffit à les retrouver. */
 export const siteRequests = sheet("Demandes site", (rows, period) => ({
-  received: rows.filter((row) => inPeriod(row, period) && plain(row.Suivi) !== "indesirable"),
+  received: rows.filter((row) => inPeriod(row, period) && !notCommercial.has(plain(row.Suivi))),
   waiting: rows.filter((row) => ["", "a traiter"].includes(plain(row.Suivi))),
 }));
 

@@ -2,13 +2,19 @@ import {
   contactReady,
   contactReference,
   deliverContact,
-  registerContact,
-  registerReady,
   tooManyRequests,
 } from "@/lib/contact.mjs";
 import { checkContact } from "@/lib/contact-fields.mjs";
+import { registerContact, registerReady } from "@/lib/register.mjs";
 
 export const maxDuration = 60;
+
+/** Le visiteur n'attend jamais le classeur plus de dix secondes. */
+const atMost = <T,>(work: Promise<T>, ms = 10_000) =>
+  Promise.race([
+    work,
+    new Promise<never>((_, reject) => setTimeout(() => reject(Object.assign(new Error(), { code: "ETIMEDOUT" })), ms)),
+  ]);
 
 const reply = (status: number, message: string, extra: object = {}) =>
   Response.json({ message, ...extra }, { status, headers: { "Cache-Control": "no-store" } });
@@ -68,7 +74,7 @@ export async function POST(request: Request) {
   }
   if (registerReady()) {
     try {
-      await registerContact(contact, reference, delivered);
+      await atMost(registerContact(contact, reference, delivered));
     } catch (error) {
       // L'e-mail contient toute la demande : le visiteur n'a pas à la renvoyer.
       console.error("ZADAR contact register failed", reference, code(error));

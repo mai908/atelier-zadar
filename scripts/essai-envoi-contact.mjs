@@ -1,8 +1,9 @@
 // Essai réel : envoie UNE demande fictive à l'atelier, puis vérifie son arrivée dans la boîte.
 // npm run essai:contact (mot de passe lu dans .env.local, jamais affiché)
 import tls from "node:tls";
-import { contactReady, contactReference, deliverContact, registerContact, registerReady } from "../lib/contact.mjs";
+import { contactReady, contactReference, deliverContact } from "../lib/contact.mjs";
 import { checkContact } from "../lib/contact-fields.mjs";
+import { registerContact, registerReady } from "../lib/register.mjs";
 
 const env = process.env;
 if (!contactReady(env)) {

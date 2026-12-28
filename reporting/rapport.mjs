@@ -56,7 +56,7 @@ export function priorities(data, period, env = {}) {
     actions.push(`Devis ${row.Client} (${row.Projet}) : ${row["Prochaine action"] || "action à définir"}, échéance du ${row["Échéance"]}.`);
   }
   for (const row of read("siteRequests")?.waiting ?? []) {
-    actions.push(`Répondre à la demande ${row["Référence"]} : ${row.Travaux}, ${row.Localisation}${row.Envoi.startsWith("Échec") ? " (e-mail non reçu, voir le classeur)" : ""}.`);
+    actions.push(`Répondre à la demande ${row["Référence"]} : ${row.Travaux}, ${row.Localisation}${row["À rappeler le"] ? `, à rappeler le ${row["À rappeler le"]}` : ""}${row.Envoi.startsWith("Échec") ? " (e-mail non reçu, voir le classeur)" : ""}.`);
   }
   for (const row of read("outreach")?.waiting ?? []) actions.push(`Répondre à ${row.Entreprise} (${row.Canal}).`);
   for (const row of read("leads")?.due ?? []) {

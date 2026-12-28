@@ -1,11 +1,8 @@
 import assert from "node:assert/strict";
-import { generateKeyPairSync } from "node:crypto";
 import test from "node:test";
 import nodemailer from "nodemailer";
 import { checkContact } from "../lib/contact-fields.mjs";
-import { contactMail, contactReady, contactReference, registerContact, requestColumns, tooManyRequests } from "../lib/contact.mjs";
-import { reportPeriod } from "../reporting/periodes.mjs";
-import { sheetColumns, siteRequests } from "../reporting/sources.mjs";
+import { contactMail, contactReady, contactReference, tooManyRequests } from "../lib/contact.mjs";
 
 const smtp = { ZADAR_SMTP_HOST: "smtp.example.test", ZADAR_SMTP_USER: "contact@atelierzadar.fr", ZADAR_SMTP_PASSWORD: "secret" };
 const valid = {
@@ -13,10 +10,6 @@ const valid = {
   workType: "Autre demande", budget: "", description: "Une bibliothèque\nd’angle", privacyConsent: true,
 };
 const now = new Date("2026-12-27T09:00:00Z");
-const google = {
-  ZADAR_SHEET_ID: "classeur", ZADAR_GOOGLE_CLIENT_EMAIL: "zadar@example.test",
-  ZADAR_GOOGLE_PRIVATE_KEY: generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey.export({ type: "pkcs8", format: "pem" }),
-};
 
 test("a complete request passes and every faulty field is named", () => {
   assert.deepEqual(checkContact(valid).errors, {});
@@ -42,29 +35,6 @@ test("a request reaches the workshop only, whatever the visitor types", async ()
   assert.match(headers, /^Reply-To: .*alice@example\.test/im);
   assert.match(mail.subject, /^Demande de devis ZD-261227-\w{5} : Autre demande/);
   assert.throws(() => contactMail(request, "ZD", { ...smtp, ZADAR_CONTACT_TO: "autre@example.test" }), /atelierzadar/);
-});
-
-test("a stored request can be read back by the daily report", async () => {
-  let stored;
-  const fetcher = async (url, options) => {
-    if (String(url).includes("oauth2")) return Response.json({ access_token: "jeton" });
-    assert.match(String(url), /Demandes%20site.*:append\?valueInputOption=RAW/);
-    stored = JSON.parse(options.body).values;
-    return Response.json({});
-  };
-  const { request } = checkContact({ ...valid, description: "=IMPORTXML(1)" });
-  await registerContact(request, "ZD-1", false, { env: google, fetcher, now });
-  assert.equal(stored[0].length, requestColumns.length);
-  assert.ok(sheetColumns["Demandes site"].every((column) => requestColumns.includes(column)));
-
-  const { data } = await siteRequests({
-    env: google, period: reportPeriod("quotidien", new Date("2026-12-28T07:00:00Z")), google: async () => "jeton",
-    fetcher: async () => Response.json({ values: [requestColumns, ...stored] }),
-  });
-  assert.equal(data.received.length, 1);
-  assert.equal(data.waiting[0]["Référence"], "ZD-1");
-  assert.match(data.waiting[0].Envoi, /^Échec/);
-  assert.doesNotMatch(JSON.stringify(data), /Alice|example\.test/);
 });
 
 test("repeated requests are slowed down, then allowed again", () => {
