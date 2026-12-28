@@ -83,3 +83,8 @@ test("the IndexNow key file matches the script", () => {
   assert.ok(readFileSync("scripts/indexnow.mjs", "utf8").includes(file.slice(0, 32)));
   assert.ok(!existsSync("public/llms.txt"));
 });
+
+test("the Google Search Console file stays in place, unchanged", () => {
+  const file = "google99abe6c98e39e56e.html";
+  assert.equal(readFileSync(`public/${file}`, "utf8"), `google-site-verification: ${file}`);
+});
