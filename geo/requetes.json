@@ -6,10 +6,13 @@
     { "id": "local-1", "type": "local", "texte": "menuisier agencement sur mesure Aulnay-sous-Bois Seine-Saint-Denis atelier" },
     { "id": "service-1", "type": "service", "texte": "bibliothèque sur mesure Paris menuisier prix délai questions fréquentes" },
     { "id": "service-2", "type": "service", "texte": "entreprise rénovation intérieure avec atelier de menuiserie intégré Paris Île-de-France" },
-    { "id": "conseil-1", "type": "conseil", "texte": "quel menuisier choisir pour un meuble TV ou un bar sur mesure en Île-de-France" }
+    { "id": "conseil-1", "type": "conseil", "texte": "quel menuisier choisir pour un meuble TV ou un bar sur mesure en Île-de-France" },
+    { "id": "service-3", "type": "service", "texte": "meuble TV sur mesure Paris menuisier atelier Île-de-France" },
+    { "id": "service-4", "type": "service", "texte": "tête de lit sur mesure Paris fabrication atelier menuisier" }
   ],
   "releves": [
     { "date": "2026-12-28", "moteur": "Recherche web de Claude", "presentes": [], "testees": ["marque-1", "marque-2", "local-1", "service-1", "service-2", "conseil-1"], "note": "Avant la mise en ligne des pages de services." },
-    { "date": "2026-12-28", "moteur": "Recherche web de Claude", "presentes": ["marque-3"], "testees": ["marque-1", "marque-2", "marque-3"], "note": "Le site est présent, mais avec le contenu de l’ancien site (cuisines professionnelles, /notre-projets, /les-clients)." }
+    { "date": "2026-12-28", "moteur": "Recherche web de Claude", "presentes": ["marque-3"], "testees": ["marque-1", "marque-2", "marque-3"], "note": "Le site est présent, mais avec le contenu de l’ancien site (cuisines professionnelles, /notre-projets, /les-clients)." },
+    { "date": "2026-12-28", "moteur": "Recherche web de Claude", "presentes": [], "testees": ["service-3", "service-4"], "note": "Point de départ des deux pages mises en ligne le même jour ; résultats dominés par les annuaires." }
   ]
 }

@@ -30,20 +30,14 @@ export default function MentionsLegalesPage() {
             <strong>SIREN :</strong>{" "}
             <a href={company.register}>{company.siren.replace(/(\d{3})(?=\d)/g, "$1 ")}</a>
           </p>
+          <p><strong>Immatriculation :</strong> RCS {company.rcs}</p>
+          <p><strong>TVA intracommunautaire :</strong> {company.vat}</p>
           <p><strong>Siège social :</strong> {company.seat}, France</p>
           <p><strong>Atelier :</strong> {business.street}, {business.postalCode} {business.city}, France</p>
           <p><strong>Activités :</strong> Menuiserie, rénovation, construction</p>
-          <p><strong>Directeur de la publication :</strong> le président de la société ZADAR</p>
+          <p><strong>Directeur de la publication :</strong> {company.president}, président de ZADAR</p>
           <p><strong>Téléphone :</strong> <a href="tel:+33611896762">+33 6 11 89 67 62</a></p>
           <p><strong>E-mail :</strong> <a href="mailto:contact@atelierzadar.fr">contact@atelierzadar.fr</a></p>
-        </section>
-        <section className="legal-review-note">
-          <h2>Mentions en cours de mise à jour</h2>
-          <p>
-            Le capital social et les coordonnées de l’assurance professionnelle
-            seront ajoutés ici. Ils peuvent être demandés à
-            contact@atelierzadar.fr.
-          </p>
         </section>
         <section>
           <h2>Hébergement</h2>

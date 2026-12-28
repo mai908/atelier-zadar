@@ -48,7 +48,7 @@ test("questions are never repeated from one page to another", () => {
 
 test("structured data never claims reviews, ratings, prices, hours or certifications", () => {
   const nodes = [...siteGraph(), ...services.flatMap((service) => [serviceNode(service), faqNode("/", service.faq)])];
-  assert.doesNotMatch(JSON.stringify(nodes), /"(aggregateRating|review|price|priceRange|openingHours\w*|award|hasCredential|numberOfEmployees)"/);
+  assert.doesNotMatch(JSON.stringify(nodes), /"(aggregateRating|review|price|priceRange|openingHours\w*|award|hasCredential|numberOfEmployees|foundingDate)"/);
   assert.doesNotMatch(JSON.stringify([services, generalFaq]), /certifié|labellisé|garantie décennale|n° ?1|meilleur|leader|\d ?€/i);
 });
 
